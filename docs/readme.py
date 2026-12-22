@@ -8,7 +8,7 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
-EXTRA_ROWS = ['entrevista', 'guion', 'directo', 'baul', 'marca', 'candidaturas', 'constelacion', 'arena', 'progreso', 'vacante', 'presentacion', 'traductor', 'insignias']  # secciones con capturas ya terminadas
+EXTRA_ROWS = ['plan', 'repaso', 'grabadora', 'entrevista', 'guion', 'directo', 'baul', 'marca', 'candidaturas', 'constelacion', 'arena', 'progreso', 'vacante', 'presentacion', 'traductor', 'insignias']  # secciones con capturas ya terminadas
 TPL = (ROOT / 'docs' / 'README.template.md').read_text(encoding='utf-8')
 
 
@@ -47,7 +47,7 @@ icons = len(json.loads((ROOT / 'app/vendor/lucide-icons.json').read_text())['ico
 vals = {
     'VERSION': pkg['version'],
     'TESTS_NODE': count_node_tests(),
-    'TESTS_E2E': count_py('e2e_app.py') + count_py('e2e_guion.py', 'TESTS_GUION') + count_py('e2e_marca.py', 'TESTS_MARCA'),
+    'TESTS_E2E': count_py('e2e_app.py') + count_py('e2e_guion.py', 'TESTS_GUION') + count_py('e2e_marca.py', 'TESTS_MARCA') + count_py('e2e_ensayo.py', 'TESTS_ENSAYO'),
     'TESTS_A11Y': len(re.findall(r"'(?:light|dark)'", (ROOT / 'tests/a11y_app.py').read_text().split('TESTS = ')[1].split('\n')[0])) * len(re.findall(r'\d{3,4}', (ROOT / 'tests/a11y_app.py').read_text().split('TESTS = ')[1].split('\n')[0])),
     'PREGUNTAS_ROL': sum(c['preguntas'].values()),
     'PREGUNTAS': sum(c['preguntas'].values()) + c['comunes'],
@@ -61,6 +61,7 @@ vals = {
     'ICONOS': icons,
 }
 HIST = [
+    ('0.11.0', 'Ensayar como en la entrevista real: grabadora que no sale de la pestaña, plan con fecha y calendario .ics, repaso espaciado de tus cifras, recruiters de sector público e industria, zona para soltar el CV y borradores que no se pierden'),
     ('0.1.0', 'Cimientos: perfil, Forja, motor STAR, shell completo y ayuda'),
     ('0.2.0', 'Constelación de competencias, banco de 104 preguntas, historias modelo y búsqueda'),
     ('0.3.0', 'Arena: cinco recruiters, convicción, repreguntas, informe y modos escrito, voz alta, contrarreloj y sorpresa'),
@@ -81,6 +82,9 @@ HIST = [
 ]
 FILAS = []
 ALT_CLARO = {
+    'plan': 'Plan para la entrevista: sesiones por día con casillas y calendario del mes',
+    'repaso': 'Repaso: tarjeta con las cifras de una historia tapadas',
+    'grabadora': 'Grabadora en la Arena: duración, pausas, arranque y ritmo de la respuesta',
     'vacante': 'Lector de ofertas: competencias, cobertura con tus historias y años que pide',
     'presentacion': 'Presentación Háblame de ti con puntuación en vivo',
     'traductor': 'Traductor de experiencia por sector',
@@ -91,7 +95,7 @@ ALT_CLARO = {
     'marca': 'Tu marca: titulares y «Acerca de» de LinkedIn con su límite de caracteres',
     'candidaturas': 'Candidaturas: seguimientos pendientes, estados y tarjetas importadas de ai-job-search-es',
 }
-for name, label in [('entrevista', 'Preparar entrevista'), ('guion', 'Tu guion'), ('directo', 'Guion en directo'), ('baul', 'Baúl'), ('marca', 'Tu marca'), ('candidaturas', 'Candidaturas'), ('constelacion', 'Constelación'), ('arena', 'Arena'), ('progreso', 'Progreso'), ('vacante', 'Oferta'),
+for name, label in [('plan', 'Plan'), ('repaso', 'Repaso'), ('grabadora', 'Grabadora'), ('entrevista', 'Preparar entrevista'), ('guion', 'Tu guion'), ('directo', 'Guion en directo'), ('baul', 'Baúl'), ('marca', 'Tu marca'), ('candidaturas', 'Candidaturas'), ('constelacion', 'Constelación'), ('arena', 'Arena'), ('progreso', 'Progreso'), ('vacante', 'Oferta'),
                     ('presentacion', 'Háblame de ti'), ('traductor', 'Traductor'), ('insignias', 'Insignias')]:
     if (ROOT / 'docs/img' / f'{name}-light.png').exists() and name in EXTRA_ROWS:
         alt = ALT_CLARO.get(name, label)

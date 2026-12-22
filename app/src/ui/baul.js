@@ -90,7 +90,10 @@ function baulEditor(view, arg) {
     return;
   }
   const draft = { ...(existente ? existente.campos : {}) };
+  const clave = 'baul/' + arg;
+  const recuperado = aplicarBorrador(clave, draft, tipo.campos.map(c => c[0]));
   viewHead(view, { eyebrow: t('nav.baul') + ' · ' + t('baul.tipo.' + tipo.id), title: existente ? notaTitulo(existente) : t('baul.nuevaTipo', { tipo: t('baul.tipo.' + tipo.id).toLowerCase() }), lede: t('baul.tipo.' + tipo.id + '.d') });
+  if (recuperado) view.append(avisoBorrador(clave));
   const control = ([id, ctl, max], i) => {
     const fid = 'nota-' + id;
     const lbl = t(`baul.campo.${tipo.id}.${id}`);
@@ -113,11 +116,12 @@ function baulEditor(view, arg) {
     h('p', { class: 'small muted', id: 'nota-uso' }, icon('info', 'ic sm'), ' ', t('baul.uso.' + tipo.id)),
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', type: 'submit', id: 'nota-guardar' }, icon('check'), t('ui.guardar')),
-      h('a', { class: 'btn ghost', href: '#baul' }, t('ui.cancelar')),
+      h('a', { class: 'btn ghost', href: '#baul', onclick: () => quitarBorrador(clave) }, t('ui.cancelar')),
       h('span', { class: 'spacer' }),
       existente ? h('button', { class: 'btn danger', type: 'button', id: 'nota-borrar', onclick: async () => {
         if (!await confirmDialog({ title: t('baul.borrarTitulo'), body: t('baul.borrarCuerpo', { t: notaTitulo(existente) }), ok: t('ui.borrar'), danger: true })) return;
         UI.state.baul = UI.state.baul.filter(n => n.id !== existente.id);
+        quitarBorrador(clave);
         saveState();
         toast(t('baul.borrada'), { ic: 'trash-2' });
         go('baul');
@@ -136,9 +140,11 @@ function baulEditor(view, arg) {
     const nota = sanitizeNota({ id: existente ? existente.id : uid().replace('h_', 'n_'), tipo: tipo.id, campos: draft, creada: existente ? existente.creada : today(), editada: today() });
     UI.state.baul = existente ? UI.state.baul.map(n => (n.id === nota.id ? nota : n)) : [...UI.state.baul, nota];
     saveState();
+    quitarBorrador(clave);
     playSound('ok');
     toast(t('baul.guardada'));
     go('baul');
   });
+  for (const ev of ['input', 'change']) form.addEventListener(ev, () => guardarBorrador(clave, draft));
   view.append(form);
 }

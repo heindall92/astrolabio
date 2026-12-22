@@ -172,6 +172,7 @@ VIEWS.presentacion = view => {
     h('div', { class: 'field' }, h('label', { for: 'pres-puesto', text: t('pres.puesto') }), puesto),
     h('div', { class: 'field' }, h('label', { for: 'pres-texto', text: t('pres.label') }), ta),
     h('div', { class: 'row' }, h('button', { class: 'btn primary', type: 'submit', id: 'pres-guardar' }, icon('check'), t('ui.guardar'))));
+  const voz = h('div', { class: 'card' }, grabadora({ clave: 'presentacion', palabras: () => wordCount(draft.texto) }));
   form.addEventListener('submit', e => {
     e.preventDefault();
     UI.state.presentacion = { texto: draft.texto.slice(0, LIMITES.presentacion), puesto: draft.puesto.trim().slice(0, LIMITES.puesto) };
@@ -200,7 +201,7 @@ VIEWS.presentacion = view => {
     liveTimer = setTimeout(() => { live.textContent = t('pres.live', { n: r.total }); }, 900);
   }
   update();
-  view.append(h('div', { class: 'forge' }, h('div', { class: 'card' }, form), panel), live);
+  view.append(h('div', { class: 'forge' }, h('div', { class: 'stack' }, h('div', { class: 'card' }, form), voz), panel), live);
 
   // Preguntas difíciles y preguntas para el entrevistador.
   const dificiles = COMUNES.filter(q => q.trampa && !q.presentacion);

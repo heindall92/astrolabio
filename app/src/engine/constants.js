@@ -49,6 +49,15 @@ export const UMBRALES = {
 /** Estados de una historia. */
 export const ESTADOS = ['borrador', 'lista', 'brillante'];
 
+/** Ritmo hablado, en palabras por minuto: por debajo suena lento y por encima cuesta seguirlo. */
+export const RITMO = { min: 110, max: 170, creible: 260 }; // más de «creible» significa que no se contó todo el texto
+/** Grabadora del modo en voz alta: tope de duración (segundos) y silencio a partir del cual se cuenta una pausa. */
+export const GRABACION = { max: 300, pausa: 1.2 };
+/** Plan para una entrevista: duraciones que se ofrecen y sesiones principales por día. */
+export const PLAN = { duraciones: [3, 5, 7], porDia: 2, maxSesiones: 60 };
+/** Repaso espaciado: días hasta el siguiente repaso según la caja de la tarjeta. */
+export const REPASO = { dias: [1, 2, 4, 7, 14], porHistoria: 4 };
+
 /** Límites de saneado al importar o cargar datos. */
 export const LIMITES = {
   titulo: 120,
@@ -71,6 +80,7 @@ export const LIMITES = {
   edicion: 3000,
   ediciones: 120,
   salario: 1_000_000,
+  repaso: 1200,
 };
 
 /** Valores admitidos en el perfil. */

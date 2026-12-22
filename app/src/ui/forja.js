@@ -92,9 +92,27 @@ function renderEditor(view, id) {
   const draft = existing ? { ...existing, competencias: [...existing.competencias] } : { id: uid(), titulo: '', tipo: 'real', s: '', t: '', a: '', r: '', l: '', competencias: [], creada: today(), editada: today() };
   const prefill = renderEditor.prefill;
   renderEditor.prefill = null;
-  if (!existing && prefill) Object.assign(draft, prefill);
+  // Lo que se quedó a medias: se recupera salvo que llegues con una plantilla nueva; en ese caso se guarda aparte.
+  const clave = 'forja/' + id;
+  const CAMPOS = ['titulo', 'tipo', ...BLOQUES, 'l', 'competencias', '_pregunta'];
+  if (!existing && prefill) {
+    const previo = leerBorradores()[clave];
+    if (previo) guardarBorrador('forja/anterior', previo);
+    quitarBorrador(clave);
+    Object.assign(draft, prefill);
+  }
+  const recuperado = aplicarBorrador(clave, draft, CAMPOS);
+  if (!TIPOS.includes(draft.tipo)) draft.tipo = 'real';
+  draft.competencias = draft.competencias.filter(c => COMPETENCIA_IDS.includes(c)).slice(0, LIMITES.competenciasPorHistoria);
+  const preguntaId = draft._pregunta || '';
 
   viewHead(view, { eyebrow: t('nav.forja'), title: existing ? t('forja.editar') : t('forja.nueva'), lede: t('forja.editorLede') });
+  if (recuperado) view.append(avisoBorrador(clave));
+  else if (!existing && leerBorradores()['forja/anterior']) view.append(h('div', { class: 'callout', id: 'borrador-anterior' }, icon('history'), h('div', { class: 'row spread grow' }, h('p', { text: t('borrador.anterior') }),
+    h('button', { class: 'btn sm', type: 'button', id: 'borrador-volver', onclick: () => {
+      const b = leerBorradores()['forja/anterior'];
+      quitarBorrador('forja/anterior'); guardarBorrador(clave, b); render();
+    } }, t('borrador.volver')))));
   const pq = questionById(draft._pregunta);
   delete draft._pregunta;
   if (pq) view.append(h('div', { class: 'callout', id: 'pregunta-guia' }, icon('message-square-quote'), h('p', null, h('b', { text: t('forja.preguntaGuia') + ' ' }), L(pq))));
@@ -131,17 +149,21 @@ function renderEditor(view, id) {
 
   const actions = h('div', { class: 'row' },
     h('button', { class: 'btn primary', type: 'submit', id: 'save-story' }, icon('check'), t('ui.guardar')),
-    h('a', { class: 'btn', href: '#forja' }, t('ui.cancelar')),
+    h('a', { class: 'btn', href: '#forja', id: 'cancel-story', onclick: () => quitarBorrador(clave) }, t('ui.cancelar')),
     h('span', { class: 'spacer' }),
     existing ? h('button', { class: 'btn danger', type: 'button', id: 'delete-story', onclick: async () => {
       const ok = await confirmDialog({ title: t('forja.borrarTitulo'), body: t('forja.borrarCuerpo', { titulo: existing.titulo || t('forja.sinTitulo') }), ok: t('forja.borrarOk'), danger: true });
       if (!ok) return;
       UI.state.historias = UI.state.historias.filter(x => x.id !== existing.id);
+      quitarBorrador(clave);
       saveState();
       toast(t('toast.borradaHistoria'), { ic: 'trash-2' });
       go('forja');
     } }, icon('trash-2'), t('ui.borrar')) : null);
   form.append(actions);
+  const anotar = () => guardarBorrador(clave, Object.fromEntries(CAMPOS.map(k => [k, k === '_pregunta' ? preguntaId : draft[k]])));
+  form.addEventListener('input', anotar);
+  form.addEventListener('change', anotar);
 
   form.addEventListener('submit', e => {
     e.preventDefault();
@@ -155,6 +177,7 @@ function renderEditor(view, id) {
       if (UI.state.historias.length >= LIMITES.historias) { toast(t('forja.limite'), { ic: 'triangle-alert' }); return; }
       UI.state.historias.push(clean);
     }
+    quitarBorrador(clave);
     if (typeof onStorySaved === 'function') onStorySaved(clean, sc, prev, !existing);
     saveState();
     playSound(sc.estado === 'brillante' ? 'star' : 'ok');

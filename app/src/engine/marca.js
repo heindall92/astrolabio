@@ -192,8 +192,8 @@ function icsPliega(linea) {
   return out.join('\r\n ');
 }
 /** Calendario .ics (RFC 5545) con un evento de día completo por publicación. eventos: [{ fecha, titulo, detalle }]. */
-export function icsPlan(eventos, { nombre = 'Field Notes', sello = '20260101T000000Z' } = {}) {
-  const l = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Astrolabio//Field Notes//ES', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + icsTexto(nombre)];
+export function icsPlan(eventos, { nombre = 'Field Notes', sello = '20260101T000000Z', producto = 'Field Notes' } = {}) {
+  const l = ['BEGIN:VCALENDAR', 'VERSION:2.0', `PRODID:-//Astrolabio//${producto}//ES`, 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:' + icsTexto(nombre)];
   for (const e of eventos) {
     const d = e.fecha.replace(/-/g, '');
     const fin = new Date(Date.UTC(+e.fecha.slice(0, 4), +e.fecha.slice(5, 7) - 1, +e.fecha.slice(8, 10) + 1)).toISOString().slice(0, 10).replace(/-/g, '');

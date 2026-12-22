@@ -18,12 +18,15 @@ export const LEX_EN = {
   ],
   arranquesDebiles: ['i was', 'there was', 'there were', 'it was', 'we were', 'i had'],
   muletillas: [
-    'basically', 'a bit', 'stuff', 'things', 'something', 'i tried', 'kind of', 'sort of', 'like', 'more or less',
+    'basically', 'a bit', 'stuff', 'things', 'something', 'i tried', 'kind of', 'sort of', 'it was like', 'i was like', 'more or less',
     'you know', 'i guess', 'pretty much', 'somehow', 'etc', 'actually', 'literally', 'i mean', 'so yeah',
   ],
   plural: ['we', "we've", "we'd", "we're", 'our team', 'us'],
   singular: ['i', "i'd", "i've", 'myself'],
   noVerbos: ['need', 'used', 'based', 'tired', 'red', 'bed', 'shed', 'speed', 'seed', 'feed', 'indeed', 'interested', 'supposed', 'scared', 'excited'],
   aprendizaje: ['i learned', 'i learnt', 'next time', 'since then', 'now i always', 'i would', 'lesson', 'differently', 'taught me', 'i realised', 'i realized', 'from then on', 'going forward'],
-  cifrasPalabras: ['double', 'triple', 'half', 'zero', 'none', 'all', 'before', 'after', 'percent', 'hours', 'minutes', 'days', 'weeks', 'months', 'per cent', 'twice', 'dozens', 'hundreds', 'thousands'],
+  // Numbers written as words: number + unit (“three hours”) or a proportion (“by half”).
+  numeros: ['two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty', 'thirty', 'forty', 'fifty', 'sixty', 'seventy', 'eighty', 'ninety', 'hundreds?', 'thousands?', 'millions?', 'dozens?', 'zero'],
+  unidades: ['seconds?', 'minutes?', 'hours?', 'days?', 'weeks?', 'months?', 'years?', 'euros?', 'pounds?', 'dollars?', 'per cent', 'percent', 'times', 'points?', 'people', 'customers?', 'clients?', 'users?', 'employees', 'students?', 'machines?', 'servers?', 'alerts?', 'incidents?', 'tickets?', 'cases?', 'reports?', 'vulnerabilities', 'findings?', 'failures?', 'errors?', 'rules?', 'controls?', 'projects?', 'orders?', 'sales', 'complaints?', 'shifts?', 'tables?', 'dashboards?', 'deployments?', 'outages?'],
+  proporciones: ['by half', 'in half', 'half (?:the|of|as)', 'halved', 'doubled', 'tripled', 'twice', 'a third', 'a quarter', 'two thirds', 'no (?:incidents|outages|complaints|failures|errors|non-conformities)'],
 };

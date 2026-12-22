@@ -7,6 +7,7 @@ from helpers import axe, fresh, check, goto, new_page, run, settle  # noqa: E402
 from e2e_app import BUENA, state  # noqa: E402
 from e2e_guion import con_entrevista, CV_DIR  # noqa: E402
 from e2e_marca import historia  # noqa: E402
+from e2e_ensayo import dia, en_voz  # noqa: E402
 import json as _json  # noqa: E402
 CANDS = _json.loads((CV_DIR.parent / 'candidaturas-ajs.json').read_text(encoding='utf-8'))['candidaturas']
 
@@ -194,6 +195,37 @@ def sweep(theme, width):
         pg.wait_for_selector('#dlg-confirm[open]')
         axe(pg, f'{theme}/{width}/candidaturas-importar')
         pg.keyboard.press('Escape')
+        # 0.11: plan, repaso, grabadora y avisos de borrador.
+        pg = new_page(browser, width=width, height=860 if width > 500 else 844, theme=theme, state=con_entrevista(historias=[historia('h1', ['presion']), historia('h2', ['equipo'])]))
+        goto(pg, 'plan')
+        axe(pg, f'{theme}/{width}/plan-nuevo')
+        pg.fill('#plan-fecha', dia(4))
+        pg.click('#plan-dias button[data-v="7"]')
+        axe(pg, f'{theme}/{width}/plan-recortado')
+        pg.click('#plan-crear')
+        for x in pg.locator('#plan-dias > section').first.locator('input').all():
+            x.check()
+        axe(pg, f'{theme}/{width}/plan')
+        pg.evaluate("document.querySelector('.plan-lado').scrollIntoView({ block: 'center' })")
+        axe(pg, f'{theme}/{width}/plan-calendario')
+        goto(pg, 'repaso')
+        axe(pg, f'{theme}/{width}/repaso')
+        pg.click('#ficha-ver')
+        axe(pg, f'{theme}/{width}/repaso-respuesta')
+        en_voz(pg, 'publica')
+        pg.click('#grab-empezar')
+        pg.wait_for_selector('#grab-parar')
+        axe(pg, f'{theme}/{width}/grabando')
+        pg.wait_for_timeout(1500)
+        pg.click('#grab-parar')
+        pg.wait_for_selector('#grab-datos')
+        axe(pg, f'{theme}/{width}/grabacion')
+        goto(pg, 'forja/nueva')
+        pg.fill('#f-titulo', 'A medias')
+        goto(pg)
+        goto(pg, 'forja/nueva')
+        pg.wait_for_selector('#borrador-aviso')
+        axe(pg, f'{theme}/{width}/borrador')
     return fn
 
 

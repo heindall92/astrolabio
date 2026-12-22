@@ -20,7 +20,7 @@
 
 <p align="center">
   <a href="LICENSE"><img alt="Licencia GPLv2" src="https://img.shields.io/badge/LICENCIA-GPLv2-4169A1?style=flat"/></a>
-  <img alt="Versión 0.10.0" src="https://img.shields.io/badge/versi%C3%B3n-0.10.0-1a4fe0?style=flat"/>
+  <img alt="Versión 0.11.0" src="https://img.shields.io/badge/versi%C3%B3n-0.11.0-1a4fe0?style=flat"/>
   <img alt="axe-core: 0 infracciones" src="https://img.shields.io/badge/axe--core-0%20infracciones-2E8B57?style=flat"/>
   <img alt="Interfaz ES/EN" src="https://img.shields.io/badge/UI-ES%20%2F%20EN-2E8B57?style=flat"/>
   <img alt="Iconos Lucide" src="https://img.shields.io/badge/iconos-Lucide-F56565?style=flat"/>
@@ -31,7 +31,23 @@
   <img src="docs/img/forja-light.png" alt="La Forja: banco de historias STAR con su estado y su puntuación" width="880"/>
 </p>
 
-> **Estado:** versión 0.10.0 publicada: **[abrir Astrolabio](https://heindall92.github.io/astrolabio/)**. Funciona en el navegador y tus historias no salen de él.
+> **Estado:** versión 0.11.0 publicada: **[abrir Astrolabio](https://heindall92.github.io/astrolabio/)**. Funciona en el navegador y tus historias no salen de él.
+
+## Novedades de la 0.11 · Ensayar como en la entrevista real
+
+La 0.11 convierte lo que ya has escrito en ensayo: te dice qué hacer cada día hasta la entrevista, te deja oírte y te repasa las cifras que se olvidan con los nervios.
+
+- **Plan con fecha.** Pones el día de la entrevista y recibes de 3 a 7 días de sesiones cortas, una hora al día como mucho: las competencias que te faltan, el duelo con el recruiter de ese tipo de empresa, el guion y el repaso. La víspera no trae nada nuevo. Se marca con casillas, se mueve lo atrasado a hoy y se descarga en `.ics` para tu calendario.
+- **Grabadora que no sale de la pestaña.** En la Arena en voz alta y en «Háblame de ti» te grabas y te escuchas. Mide la duración, las pausas largas y lo que tardas en empezar, y estima el ritmo. El audio vive en memoria: ni se guarda, ni se envía, ni se transcribe.
+- **Repaso espaciado.** Tarjetas sacadas de tus historias reales con la cifra tapada. Lo que fallas vuelve pronto; lo que sabes, cada vez más tarde, y todo vuelve a salir como tarde la víspera.
+- **Dos recruiters nuevos.** El Tribunal (sector público) y la Jefa de Planta (industria), con sus pesos y sus propias repreguntas.
+- **Suelta tu CV.** Una zona para arrastrarlo en «Preparar entrevista», y otras iguales para importar tus copias.
+- **Lo que escribes no se pierde.** Los editores recuperan lo que dejaste a medias, y dos pestañas abiertas ya no se pisan.
+- **Un analizador más justo.** «Cumplimos la ISO 27001» ya no cuenta como resultado medible y «en tres horas» sí. En la Arena, callarse ante una repregunta resta.
+
+<p align="center">
+  <img src="docs/img/plan-light.png" alt="Plan para la entrevista: sesiones por día con casillas, minutos y calendario del mes" width="880"/>
+</p>
 
 ## Novedades de la 0.10 · Tu marca fuera de la entrevista
 
@@ -98,6 +114,7 @@ La 0.8 cubre el tramo anterior a la entrevista: leer la oferta, ajustar el CV y 
 
 ## Índice
 
+- [Novedades de la 0.11](#novedades-de-la-011--ensayar-como-en-la-entrevista-real)
 - [Novedades de la 0.10](#novedades-de-la-010--tu-marca-fuera-de-la-entrevista)
 - [Novedades de la 0.9](#novedades-de-la-09--de-tu-cv-al-guion-en-directo)
 - [Novedades de la 0.8](#novedades-de-la-08--del-filtro-a-la-entrevista)
@@ -125,6 +142,8 @@ La 0.8 cubre el tramo anterior a la entrevista: leer la oferta, ajustar el CV y 
 Y para una oferta concreta:
 
 - **Preparar entrevista.** Sube tu CV, pega la oferta, marca quién te entrevista y contesta las preguntas de apoyo. **Tu guion** te da lo que vas a decir por tipo de pregunta y las posibles preguntas; **Guion en directo** lo enseña como un teleprompter durante la videollamada.
+- **Plan.** La fecha de la entrevista convertida en sesiones cortas, con calendario para llevarte.
+- **Repaso.** Tus cifras y tus frases clave en tarjetas que vuelven cuando toca.
 - **Tu marca.** LinkedIn, CV de resultados, bóveda de historias y plan Field Notes, todo a partir de tu CV, tu marca y tu Baúl.
 - **Candidaturas.** Cada oferta con su estado y su seguimiento; se importan de `ai-job-search-es`.
 - **Baúl.** Tu marca personal y tus notas de herramientas, conceptos, proyectos, certificaciones y empresas. El guion las usa para responder con tus datos.
@@ -153,7 +172,7 @@ mindmap
       12 competencias
       Lista equivalente
     Arena
-      5 recruiters
+      7 recruiters
       Convicción
       Repreguntas
       Informe del duelo
@@ -181,6 +200,9 @@ flowchart LR
 | **Inicio** | <img src="docs/img/inicio-light.png" width="300" alt="Inicio, tema claro"/> | <img src="docs/img/inicio-dark.png" width="300" alt="Inicio, tema oscuro"/> | <img src="docs/img/inicio-movil.png" width="140" alt="Inicio en móvil"/> |
 | **Forja** | <img src="docs/img/forja-light.png" width="300" alt="Forja, tema claro"/> | <img src="docs/img/forja-dark.png" width="300" alt="Forja, tema oscuro"/> | <img src="docs/img/forja-movil.png" width="140" alt="Forja en móvil"/> |
 | **Editor STAR** | <img src="docs/img/editor-light.png" width="300" alt="Editor con puntuación en vivo, tema claro"/> | <img src="docs/img/editor-dark.png" width="300" alt="Editor con puntuación en vivo, tema oscuro"/> | <img src="docs/img/editor-movil.png" width="140" alt="Editor en móvil"/> |
+| **Plan** | <img src="docs/img/plan-light.png" width="300" alt="Plan para la entrevista: sesiones por día con casillas y calendario del mes, tema claro"/> | <img src="docs/img/plan-dark.png" width="300" alt="Plan, tema oscuro"/> | <img src="docs/img/plan-movil.png" width="140" alt="Plan en móvil"/> |
+| **Repaso** | <img src="docs/img/repaso-light.png" width="300" alt="Repaso: tarjeta con las cifras de una historia tapadas, tema claro"/> | <img src="docs/img/repaso-dark.png" width="300" alt="Repaso, tema oscuro"/> | <img src="docs/img/repaso-movil.png" width="140" alt="Repaso en móvil"/> |
+| **Grabadora** | <img src="docs/img/grabadora-light.png" width="300" alt="Grabadora en la Arena: duración, pausas, arranque y ritmo de la respuesta, tema claro"/> | <img src="docs/img/grabadora-dark.png" width="300" alt="Grabadora, tema oscuro"/> | <img src="docs/img/grabadora-movil.png" width="140" alt="Grabadora en móvil"/> |
 | **Preparar entrevista** | <img src="docs/img/entrevista-light.png" width="300" alt="Preparar entrevista: tu CV leído en el navegador con años, puestos, tecnologías y logros, tema claro"/> | <img src="docs/img/entrevista-dark.png" width="300" alt="Preparar entrevista, tema oscuro"/> | <img src="docs/img/entrevista-movil.png" width="140" alt="Preparar entrevista en móvil"/> |
 | **Tu guion** | <img src="docs/img/guion-light.png" width="300" alt="Tu guion por tipo de pregunta, con «Háblame de ti» generado, tema claro"/> | <img src="docs/img/guion-dark.png" width="300" alt="Tu guion, tema oscuro"/> | <img src="docs/img/guion-movil.png" width="140" alt="Tu guion en móvil"/> |
 | **Guion en directo** | <img src="docs/img/directo-light.png" width="300" alt="Guion en directo: teleprompter con tipos de pregunta, velocidad y cronómetro, tema claro"/> | <img src="docs/img/directo-dark.png" width="300" alt="Guion en directo, tema oscuro"/> | <img src="docs/img/directo-movil.png" width="140" alt="Guion en directo en móvil"/> |
@@ -245,7 +267,7 @@ flowchart LR
     CONT[content: competencias, recruiters, preguntas, léxico] --> ENG
     ENG[engine: analyzer, score, sanitize…<br/>puro y sin DOM] --> UI[ui: shell, perfil, forja, ayuda…]
   end
-  V[vendor: Geist, Sora, 171 iconos Lucide, logo] --> B
+  V[vendor: Geist, Sora, 177 iconos Lucide, logo] --> B
   src --> B[app/build.js]
   B --> D[dist/index.html<br/>CSP por hashes]
   B --> A[dist/artifact/astrolabio.html]
@@ -256,8 +278,8 @@ flowchart LR
 
 | Prueba | Cifra |
 |---|---|
-| Motor, contenido e i18n (`node --test`) | 216 pruebas |
-| Extremo a extremo (Playwright) | 34 flujos |
+| Motor, contenido e i18n (`node --test`) | 241 pruebas |
+| Extremo a extremo (Playwright) | 45 flujos |
 | Accesibilidad (axe-core, WCAG 2.2 AA) | 4 barridos (claro y oscuro, 1280 y 390 px), 0 infracciones |
 
 ```bash
@@ -271,16 +293,18 @@ flowchart LR
 - El JSON importado pasa por `safeParse` y se reconstruye campo a campo con límites.
 - Las historias de otra herramienta del ecosistema (sobre `yrd-ecosistema`, tipo `historias`, con otro `app`) se suman con `mergeStories`: nunca sustituyen tus datos ni pisan una historia que ya tengas.
 - El CV se lee en el navegador con un lector propio (sin librerías ni red), con límite de 10 MB, de 40 MB descomprimidos y de objetos por PDF: un archivo malicioso no puede bloquear la página. Se guarda su texto, nunca el archivo, y «Borrar esta entrevista» lo quita.
+- La grabadora solo abre el micrófono cuando pulsas el botón y lo suelta al terminar o al cambiar de sección. El audio queda en memoria (`media-src blob:`) y nunca se guarda ni se envía.
+- «Borrar todo» quita también los borradores y la copia de datos dañados, si la había.
 - El texto de una oferta y tu CV del lector de ofertas se quedan en memoria y se borran al cerrar la pestaña, salvo que marques «Recordar esta oferta».
 - Detalle en [SECURITY.md](SECURITY.md).
 
 ## Lo siguiente
 
-- **0.11 · Ensayar como en la entrevista real:** grabadora que no sale del navegador, plan para una entrevista con fecha, repaso de las cifras clave y recruiters de sector público e industria.
 - **1.0 · Lanzamiento con personas reales**, instalable y sin conexión. Después, modo orientador, variantes para Latinoamérica e IA opcional con tu propia clave.
 
 ## Historial de versiones
 
+- **0.11.0** · Ensayar como en la entrevista real: grabadora que no sale de la pestaña, plan con fecha y calendario .ics, repaso espaciado de tus cifras, recruiters de sector público e industria, zona para soltar el CV y borradores que no se pierden
 - **0.10.0** · Tu marca fuera de la entrevista: kit de LinkedIn, CV de tareas a resultados (fórmula XYZ y fechas), bóveda de seis historias con «úsala para…», plan Field Notes con calendario .ics y candidaturas que van y vuelven con ai-job-search-es
 - **0.9.0** · De tu CV al guion en directo: lector de CV en PDF, DOCX y ODT sin red, Baúl de notas, marca personal, preparar entrevista, guion por tipo de pregunta, pregunta salarial en dos tiempos con ronda en la Arena y Ley 3/2023, posibles preguntas y teleprompter
 - **0.8.3** · Importar de Blue-Jr: el diálogo cuadra sus cifras y dice cuántas historias se ignoran por ilegibles

@@ -16,7 +16,7 @@ function playAll(rec, story, respuesta = '') {
   while (!d.fin) {
     const c = E.nextFollowUp(rec, sc(s), d.preguntadas);
     s = E.applyFollowUp(s, c, respuesta);
-    d = E.playRound(d, rec, sc(s), { criterio: c });
+    d = E.playRound(d, rec, sc(s), { criterio: c, vacia: !respuesta.trim() });
   }
   return d;
 }
@@ -30,10 +30,22 @@ test('cada recruiter tiene umbral, ganancia, pesos de criterios válidos y frase
 });
 test('una historia buena gana a todos los recruiters salvo, quizá, al jefe', () => {
   for (const r of RECRUITERS.filter(x => !x.jefe)) {
-    const d = playAll(r, BUENAS.blue);
+    const d = playAll(r, BUENAS.blue, 'Aislé el equipo porque el riesgo era alto y confirmé el origen en los registros.');
     assert.equal(d.fin, 'ganado', r.id + ' ' + d.conviccion);
     assert.equal(d.rondas.length, r.repreguntas + 1);
   }
+});
+test('callarse ante las repreguntas nunca suma, por buena que sea la historia', () => {
+  for (const r of RECRUITERS) {
+    const d = playAll(r, BUENAS.blue);
+    for (const x of d.rondas.slice(1)) assert.ok(x.delta < 0 && x.vacia, r.id);
+    assert.notEqual(playAll(r, BUENAS.blue).conviccion, playAll(r, BUENAS.blue, 'Lo decidí yo porque el riesgo era alto.').conviccion, r.id);
+  }
+  // El jefe final no se gana solo con la historia preparada.
+  assert.equal(playAll(R('subeliston'), BUENAS.blue).fin, 'perdido');
+});
+test('la repregunta propia de un recruiter existe en los dos idiomas y es de un criterio válido', () => {
+  for (const r of RECRUITERS.filter(x => x.rep)) for (const [k, v] of Object.entries(r.rep)) assert.ok((k in E.PESOS || k === 'profundiza') && v.es && v.en, r.id + ':' + k);
 });
 test('una historia mala pierde contra todos, también con la recruiter amable', () => {
   for (const r of RECRUITERS) assert.equal(playAll(r, MALAS.blue).fin, 'perdido', r.id);

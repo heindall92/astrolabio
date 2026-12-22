@@ -8,6 +8,8 @@ const ROUTES = [
   { id: 'vacante', ic: 'scan-search' },
   { id: 'presentacion', ic: 'mic' },
   { id: 'entrevista', ic: 'clipboard-list' },
+  { id: 'plan', ic: 'calendar-days' },
+  { id: 'repaso', ic: 'brain' },
   { id: 'baul', ic: 'archive' },
   { id: 'marca', ic: 'megaphone' },
   { id: 'candidaturas', ic: 'list-todo' },
@@ -18,7 +20,8 @@ const EXTRA_ROUTES = ['perfil', 'privacidad', 'oferta', 'chuleta', 'traductor', 
 const VIEWS = {};
 
 function parseHash() {
-  const raw = decodeURIComponent(location.hash.replace(/^#/, ''));
+  let raw = location.hash.replace(/^#/, '');
+  try { raw = decodeURIComponent(raw); } catch { /* un enlace mal cortado no debe dejar la app en blanco */ }
   const [id, ...rest] = raw.split('/');
   const known = ROUTES.some(r => r.id === id) || EXTRA_ROUTES.includes(id);
   return { id: known ? id : 'inicio', arg: rest.join('/') };
@@ -30,6 +33,8 @@ function go(hash) {
 
 let lastRoute = '';
 function render() {
+  guardarEntrevistaPendiente();
+  soltarMicro();
   const route = parseHash();
   const main = $('#contenido');
   const needsProfile = !UI.state.perfil && route.id !== 'privacidad';
@@ -233,6 +238,8 @@ function fillMore() {
         link('#vacante', 'scan-search', t('nav.vacante')),
         link('#presentacion', 'mic', t('nav.presentacion')),
         link('#entrevista', 'clipboard-list', t('nav.entrevista')),
+        link('#plan', 'calendar-days', t('nav.plan')),
+        link('#repaso', 'brain', t('nav.repaso')),
         link('#baul', 'archive', t('nav.baul')),
         link('#marca', 'megaphone', t('nav.marca')),
         link('#candidaturas', 'list-todo', t('nav.candidaturas')),
@@ -270,6 +277,7 @@ async function importData(file) {
   const clean = sanitizeState(data, { competencias: COMPETENCIA_IDS });
   const ok = await confirmDialog({ title: t('import.titulo'), body: t('import.cuerpo', { n: clean.historias.length }), ok: t('import.ok') });
   if (!ok) return;
+  clearTimeout(entTimer); entPendiente = null; entBorrador = null;
   UI.state = clean;
   saveState();
   toast(t('toast.importado', { n: clean.historias.length }), { ic: 'upload' });
@@ -291,10 +299,27 @@ async function addStoriesFrom(app, data) {
 async function wipeAll() {
   const ok = await confirmDialog({ title: t('borrar.titulo'), body: t('borrar.cuerpo'), ok: t('borrar.ok'), danger: true });
   if (!ok) return;
+  clearTimeout(entTimer); entPendiente = null; entBorrador = null; // un guardado en espera no puede resucitar los datos
+  borrarGrabacion();
+  Object.assign(ARENA, { duel: null, story: null, score: null, historia: '', marcas: {} });
+  Object.assign(PLAN_F, { fecha: '', empresa: '' });
+  REP.cola = null;
+  UI.corrupt = false;
   UI.state = emptyState();
-  lsDel(KEY.estado);
+  for (const k of [KEY.estado, KEY.estado + '-corrupto', KEY.borradores]) lsDel(k);
   toast(t('toast.borrado'), { ic: 'trash-2' });
   go('inicio');
+}
+
+// Otra pestaña ha guardado: se toma su estado, o al guardar aquí se perdería lo que hizo allí.
+// Si hay algo a medio escribir en pantalla no se repinta; se usa lo nuevo en el siguiente cambio de vista.
+const RUTAS_LECTURA = ['inicio', 'constelacion', 'progreso', 'insignias', 'plan', 'forja', 'baul', 'candidaturas'];
+function alCambiarOtraPestana() {
+  loadState();
+  guardarEntrevistaPendiente(); // lo último escrito aquí manda en la entrevista; el resto, lo de la otra pestaña
+  const [id, ...resto] = (document.body.dataset.route || 'inicio').split('/');
+  const escribiendo = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox';
+  if (!UI.state.perfil || (RUTAS_LECTURA.includes(id) && !resto.length && !escribiendo && !document.querySelector('dialog[open]'))) render();
 }
 
 function updateCollapseBtn() {
@@ -344,9 +369,14 @@ function initShell() {
     if (typing || e.ctrlKey || e.metaKey || e.altKey || document.querySelector('dialog[open]')) return;
     // En el guion en directo, las teclas son del teleprompter (números, flechas, espacio).
     if ((document.body.dataset.route || '').startsWith('directo')) return;
+    if (document.body.dataset.route === 'repaso' && /^[1-3]$/.test(e.key)) return; // son las notas de la tarjeta
     if (e.key === '?') { e.preventDefault(); openHelp('atajos'); }
     else if (e.key === 'n' && UI.state.perfil) { e.preventDefault(); go('forja/nueva'); }
     else if (/^[1-6]$/.test(e.key) && UI.state.perfil) { go(ROUTES[Number(e.key) - 1].id); }
   });
   window.addEventListener('hashchange', render);
+  // Antes de cerrar o de pasar a segundo plano (en el móvil puede no volver), se escribe lo que esté en espera.
+  window.addEventListener('pagehide', guardarEntrevistaPendiente);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) guardarEntrevistaPendiente(); });
+  window.addEventListener('storage', e => { if (e.key === KEY.estado || e.key === null) alCambiarOtraPestana(); });
 }

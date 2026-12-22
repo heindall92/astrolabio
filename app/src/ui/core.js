@@ -9,6 +9,7 @@ const KEY = {
   sonido: 'astrolabio-sonido',
   lateral: 'astrolabio-lateral',
   directo: 'astrolabio-directo',
+  borradores: 'astrolabio-borradores',
 };
 const ACENTOS = ['azul', 'rosa', 'solar', 'glaciar', 'orquidea', 'verde', 'rojo'];
 const DICTS = { es: ES, en: EN };

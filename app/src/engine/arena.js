@@ -11,6 +11,7 @@ export const DUELO = {
   maxDelta: 30,
   contrarreloj: 90,
   penalizacionTiempo: 10,
+  penalizacionVacio: 15,
   modos: ['escrito', 'voz', 'contrarreloj', 'sorpresa'],
 };
 
@@ -33,8 +34,12 @@ export function weightedScore(recruiter, score) {
   return Math.round(clampN(pct, 0, 100));
 }
 
-/** Cambio de convicción de una respuesta. */
-export function convictionDelta(recruiter, score, { tiempoAgotado = false } = {}) {
+/**
+ * Cambio de convicción de una respuesta. Callarse ante una repregunta (vacia) siempre resta: la historia ya puntuó
+ * en la primera ronda y no puede volver a sumar sin decir nada nuevo.
+ */
+export function convictionDelta(recruiter, score, { tiempoAgotado = false, vacia = false } = {}) {
+  if (vacia) return -DUELO.penalizacionVacio - (tiempoAgotado ? DUELO.penalizacionTiempo : 0);
   const w = weightedScore(recruiter, score);
   let d = Math.round((w - recruiter.umbral) * DUELO.factor * recruiter.ganancia);
   d = clampN(d, -DUELO.maxDelta, DUELO.maxDelta);
@@ -71,10 +76,10 @@ export function newDuel(recruiter, pregunta, modo) {
 }
 
 /** Registra una ronda y decide si el duelo sigue. Devuelve el duelo actualizado. */
-export function playRound(duel, recruiter, score, { criterio = null, tiempoAgotado = false } = {}) {
-  const delta = convictionDelta(recruiter, score, { tiempoAgotado });
+export function playRound(duel, recruiter, score, { criterio = null, tiempoAgotado = false, vacia = false } = {}) {
+  const delta = convictionDelta(recruiter, score, { tiempoAgotado, vacia });
   const conviccion = clampN(duel.conviccion + delta, 0, 100);
-  const rondas = [...duel.rondas, { criterio, delta, conviccion, total: score.total, tiempoAgotado }];
+  const rondas = [...duel.rondas, { criterio, delta, conviccion, total: score.total, tiempoAgotado, vacia }];
   const preguntadas = criterio ? [...duel.preguntadas, criterio] : duel.preguntadas;
   let fin = null;
   if (conviccion <= DUELO.derrotaInmediata) fin = 'perdido';

@@ -2,6 +2,43 @@
 
 Formato [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y [versionado semántico](https://semver.org/lang/es/).
 
+## [0.11.0] · 2026-12-22 · Ensayar como en la entrevista real
+
+### Añadido
+- **Plan para una entrevista** (`#plan`, `engine/plan.js`): 3, 5 o 7 días de sesiones cortas, una hora y tres sesiones al día como mucho.
+  - Prioriza las competencias sin cubrir (primero las de la oferta), el duelo con el recruiter de ese tipo de empresa, el guion y el salario; la víspera solo se lee y se repasa.
+  - Si quedan menos días, se ajusta y lo dice. Lo atrasado pasa a hoy con un botón. Terminar un duelo o el repaso marca su sesión.
+  - Tarjetas con casilla, calendario del mes y descarga `.ics`.
+- **Grabadora local** (`ui/grabadora.js`, `engine/audio.js`) en la Arena en voz alta y en «Háblame de ti»: duración, pausas largas, arranque y ritmo estimado, con nivel de micrófono en vivo y tope de cinco minutos. Solo en memoria.
+- **Repaso espaciado** (`#repaso`, `engine/repaso.js`): tarjetas con la cifra tapada, la primera acción y el cierre de cada historia real. Intervalos de 1, 2, 4, 7 y 14 días, recortados a la víspera. Se maneja con Espacio y 1, 2 y 3.
+- **Dos recruiters:** El Tribunal (sector público) y La Jefa de Planta (industria), con repreguntas propias. La insignia «Todos convencidos» pide ahora los seis.
+- **Zona para soltar archivos** en «Preparar entrevista», Candidaturas y Perfil. Soltar un archivo fuera ya no saca de la app.
+- **Borradores:** la Forja, el Baúl y Candidaturas recuperan lo que dejaste a medias al salir, recargar o cambiar de idioma.
+- Las secciones aparecen en Ctrl K, y las pestañas de «Tu marca» deslizan su fondo.
+
+### Corregido
+- **Pérdida de datos:** con dos pestañas abiertas, guardar en una borraba lo guardado en la otra.
+- **Pérdida de datos:** en «Preparar entrevista», generar el guion o recargar nada más escribir perdía lo último.
+- Un enlace con el `#` mal codificado dejaba la app en blanco.
+- **Arena:** se podía ganar, también al jefe final, sin contestar a ninguna repregunta. Ahora callarse resta 15 puntos.
+- **Arena:** cambiar de idioma reiniciaba el contrarreloj y borraba la respuesta a medias.
+- **Analizador:** una norma, un año, una versión o un CVE ya no cuentan como resultado medible, y sí las cantidades con letra («tres horas», «a la mitad»). Reconoce «nosotros» por la terminación del verbo («configuramos») y más verbos de acción en pasado. «Comité» deja de contar como verbo y «tipo de» como muletilla.
+- **Datos sensibles:** detecta también IPv6 y DNI o NIE con letra válida.
+- **Lector de ofertas:** «3-5 años» pide tres y no cinco; la edad de la empresa ya no es experiencia; entiende los años con letra; cada idioma conserva su nivel; «SOC 2» no es un SOC y «no remoto» no es remoto.
+- **«Borrar todo»** dejaba la copia de datos dañados.
+- Entre 768 y 900 px la barra superior desbordaba la página, y en ventanas de menos de 770 px de alto Acento y Cuenta quedaban fuera de la pantalla.
+- En el móvil, los avisos tapaban la barra inferior.
+- La ayuda decía que las teclas 1 a 6 llevaban a Progreso e Insignias, y Privacidad hablaba de un reconocimiento de voz que no existe.
+
+### Seguridad
+- `media-src` pasa de `'self'` a `blob:`: el único audio posible es el que acabas de grabar.
+
+### Pruebas
+- **Motor:** `tests/ensayo.test.js` y dos pruebas más de la Arena (241 en total).
+- **e2e:** `tests/e2e_ensayo.py`, 11 flujos nuevos (45 en total), con micrófono simulado y sin una sola petición de red.
+- **axe:** 0 infracciones en las vistas nuevas. Encontró un salto de encabezado en la grabadora, ya corregido.
+- `SOLO='texto'` repite solo las pruebas de navegador cuyo nombre lo contiene.
+
 ## [0.10.0] · 2026-11-24 · Tu marca fuera de la entrevista
 
 Junta en Astrolabio lo mejor de `ai-job-search-es`, del mismo autor: candidaturas, fórmula XYZ, fechas coherentes y plan de contenido. No se ha copiado código de terceros; los textos son de redacción propia.

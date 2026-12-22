@@ -112,6 +112,38 @@ SECTIONS.append(('marca', 'marca/linkedin', None))
 SECTIONS.append(('candidaturas', 'candidaturas', None))
 
 
+def _plan(pg):
+    import datetime
+    pg.fill('#plan-fecha', (datetime.date.today() + datetime.timedelta(days=4)).isoformat())
+    pg.click('#plan-crear')
+    pg.wait_for_selector('.tarea')
+    pg.locator('.tarea input').first.check()
+    pg.evaluate("document.querySelectorAll('.toast').forEach(x => x.remove())")
+    pg.evaluate('() => window.scrollTo(0, 0)')
+
+
+def _repaso(pg):
+    pg.click('#ficha-ver')
+    pg.wait_for_timeout(300)
+    pg.evaluate('() => window.scrollTo(0, 0)')
+
+
+def _grabadora(pg):
+    pg.check('input[name=recruiter][value=publica]', force=True)
+    pg.check('input[name=modo][value=voz]')
+    pg.click('#arena-start')
+    pg.click('#grab-empezar')
+    pg.wait_for_timeout(6500)
+    pg.click('#grab-parar')
+    pg.wait_for_selector('#grab-datos')
+    pg.evaluate('() => window.scrollTo(0, document.getElementById("arena-answer").offsetTop - 90)')
+
+
+SECTIONS.append(('plan', 'plan', _plan))
+SECTIONS.append(('repaso', 'repaso', _repaso))
+SECTIONS.append(('grabadora', 'arena', _grabadora))
+
+
 def shoot(browser, name, route, action, theme, mobile, state):
     w, hgt = (390, 844) if mobile else (1280, 820)
     pg = new_page(browser, width=w, height=hgt, theme=theme, state=state)
@@ -133,9 +165,9 @@ def main(only=None):
     OUT.mkdir(parents=True, exist_ok=True)
     state = demo_state()
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
         # Asistente (sin perfil)
-        for theme in ('light', 'dark'):
+        for theme in () if only else ('light', 'dark'):
             pg = new_page(b, width=1280, height=820, theme=theme)
             goto(pg)
             pg.click('label.choice:has(input[value=blue])')
