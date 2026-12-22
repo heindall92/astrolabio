@@ -79,9 +79,9 @@ VIEWS.perfil = (view) => {
   const dataCard = h('div', { class: 'card stack' },
     h('h2', { text: t('perfil.datosTitulo') }),
     h('p', { class: 'muted', text: t('perfil.datosLede') }),
+    zonaSoltar({ id: 'perfil-importar', inputId: 'perfil-file', accept: 'application/json,.json', icono: 'upload', titulo: t('cuenta.importar'), detalle: t('perfil.zona.d'), alElegir: importData }),
     h('div', { class: 'row' },
       h('button', { class: 'btn', type: 'button', onclick: exportData }, icon('download'), t('cuenta.exportar')),
-      h('button', { class: 'btn', type: 'button', onclick: () => $('#import-file').click() }, icon('upload'), t('cuenta.importar')),
       h('button', { class: 'btn danger', type: 'button', id: 'wipe-btn', onclick: wipeAll }, icon('trash-2'), t('cuenta.borrar'))));
   const redo = h('button', { class: 'btn ghost', type: 'button', onclick: () => { Object.assign(wizardDraft, UI.state.perfil, { paso: 1 }); UI.state.perfil = null; render(); } }, icon('rotate-ccw'), t('perfil.repetirAsistente'));
   view.append(stagger(h('div', { class: 'stack' }, form, sensCard, dataCard, h('div', null, redo))));

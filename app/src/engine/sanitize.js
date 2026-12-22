@@ -1,7 +1,8 @@
 // Carga segura de datos: safeParse descarta claves peligrosas y sanitize reconstruye campo a campo.
-import { LIMITES, ROLES, NIVELES, EMPRESAS, IDIOMAS, TIPOS } from './constants.js';
+import { PLAN, REPASO, LIMITES, ROLES, NIVELES, EMPRESAS, IDIOMAS, TIPOS } from './constants.js';
 import { BAUL_TIPOS, BAUL_CATEGORIAS, BAUL_NIVELES } from '../content/baul.js';
 import { ENTREVISTADORES, FORMATOS } from '../content/guion.js';
+import { PLAN_MIN } from './plan.js';
 import { sanitizeCandidaturas } from './candidaturas.js';
 
 const PELIGROSAS = new Set(['__proto__', 'constructor', 'prototype']);
@@ -50,6 +51,8 @@ export function emptyState() {
     entrevista: null,
     candidaturas: [],
     contenido: { inicio: '', cadencia: 14, plan: [], borradores: {}, publicados: [] },
+    plan: null,
+    repaso: {},
   };
 }
 
@@ -118,6 +121,31 @@ export function sanitizeEntrevista(e) {
     resp,
     ediciones,
   };
+}
+
+/** Plan de una entrevista: solo sesiones de un tipo conocido, con fecha válida. */
+export function sanitizePlan(p) {
+  if (!p || typeof p !== 'object' || !date(p.fecha) || !Array.isArray(p.sesiones)) return null;
+  const vistos = new Set();
+  const sesiones = [];
+  for (const s of p.sesiones.slice(0, PLAN.maxSesiones)) {
+    if (!s || typeof s !== 'object' || typeof s.id !== 'string' || !ID.test(s.id) || vistos.has(s.id) || !Object.hasOwn(PLAN_MIN, s.tipo) || !date(s.dia)) continue;
+    vistos.add(s.id);
+    sesiones.push({ id: s.id, dia: s.dia, tipo: s.tipo, ref: typeof s.ref === 'string' && ID.test(s.ref) ? s.ref : '', min: PLAN_MIN[s.tipo], hecha: s.hecha === true });
+  }
+  return sesiones.length ? { fecha: p.fecha, dias: int(p.dias, 0, 30, 5), creado: date(p.creado), sesiones, recortado: p.recortado === true } : null;
+}
+
+/** Estado del repaso: { idTarjeta: { caja, toca, h } }. */
+export function sanitizeRepaso(r) {
+  const out = {};
+  if (!r || typeof r !== 'object' || Array.isArray(r)) return out;
+  for (const k of Object.keys(r).slice(0, LIMITES.repaso)) {
+    const e = r[k];
+    if (!/^[a-z0-9_-]{1,40}\.[a-z]\d?$/i.test(k) || !e || typeof e !== 'object' || !date(e.toca) || typeof e.h !== 'string') continue;
+    out[k] = { caja: int(e.caja, 0, REPASO.dias.length - 1), toca: e.toca, h: e.h.slice(0, 12) };
+  }
+  return out;
 }
 
 export function sanitizeStory(h, competenciasValidas) {
@@ -226,6 +254,8 @@ export function sanitizeState(raw, { competencias } = {}) {
   out.entrevista = sanitizeEntrevista(raw.entrevista);
   out.candidaturas = sanitizeCandidaturas(raw.candidaturas, date(raw.ultimoDia) || '2026-01-01');
   out.contenido = sanitizeContenido(raw.contenido, new Set(out.baul.map(n => n.id)));
+  out.plan = sanitizePlan(raw.plan);
+  out.repaso = sanitizeRepaso(raw.repaso);
   // La oferta solo está aquí si la persona pidió recordarla.
   if (raw.vacante && typeof raw.vacante === 'object' && typeof raw.vacante.texto === 'string' && raw.vacante.texto.trim()) {
     out.vacante = { texto: str(raw.vacante.texto, LIMITES.oferta), cv: str(raw.vacante.cv, LIMITES.cv), fecha: date(raw.vacante.fecha) };

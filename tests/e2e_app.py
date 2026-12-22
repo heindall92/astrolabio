@@ -26,6 +26,7 @@ def t_csp(browser):
     csp = pg.get_attribute('meta[http-equiv="Content-Security-Policy"]', 'content')
     for d in ["default-src 'none'", "connect-src 'none'", "script-src 'sha256-", "style-src 'sha256-", 'font-src data:', "base-uri 'none'", "form-action 'none'", "object-src 'none'"]:
         check(d in csp, 'falta en la CSP: ' + d)
+    check('media-src blob:' in [d.strip() for d in csp.split(';')], 'el audio solo puede venir de la memoria')
     check("'unsafe-inline'" not in csp and "'unsafe-eval'" not in csp, 'CSP con unsafe-*')
     ok = pg.evaluate("() => { try { fetch('https://example.com').catch(() => {}); return true; } catch { return false; } }")
     pg.wait_for_timeout(200)
@@ -302,7 +303,7 @@ def t_contenido(browser):
 def t_arena(browser):
     pg = new_page(browser, state=state(historias=[BUENA]))
     goto(pg, 'arena')
-    check(pg.locator('.rec-card').count() == 5, 'cinco recruiters')
+    check(pg.locator('.rec-card').count() == 7, 'siete recruiters')
     check(pg.is_checked('input[name=historia][value=h_buena]'), 'recomienda la historia que encaja')
     # Duelo ganado con Rita en modo escrito
     pg.check('input[name=recruiter][value=rita]', force=True)
@@ -766,7 +767,8 @@ TESTS = [
 
 from e2e_guion import TESTS_GUION  # noqa: E402
 from e2e_marca import TESTS_MARCA  # noqa: E402
-EXTRA_TESTS = globals().get('EXTRA_TESTS', []) + TESTS_GUION + TESTS_MARCA
+from e2e_ensayo import TESTS_ENSAYO  # noqa: E402
+EXTRA_TESTS = globals().get('EXTRA_TESTS', []) + TESTS_GUION + TESTS_MARCA + TESTS_ENSAYO
 
 if __name__ == '__main__':
     extra = globals().get('EXTRA_TESTS', [])

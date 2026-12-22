@@ -43,6 +43,8 @@ const HELP_BUILD = {
     h('ol', null, ['perfil', 'forja', 'constelacion', 'arena', 'informe'].map(s => h('li', null, h('b', { text: t('camino.' + s) }), ': ', t('camino.' + s + '.d')))),
     h('h3', { text: t('ayuda.guia.entrevistaTitulo') }),
     h('p', { text: t('ayuda.guia.entrevista') }),
+    h('h3', { text: t('ayuda.guia.ensayoTitulo') }),
+    h('p', { text: t('ayuda.guia.ensayo') }),
     h('h3', { text: t('ayuda.guia.marcaTitulo') }),
     h('p', { text: t('ayuda.guia.marca') }),
     h('h3', { text: t('ayuda.guia.realTitulo') }),
@@ -69,11 +71,11 @@ const HELP_BUILD = {
   },
   recruiters: () => [
     h('p', { text: t('ayuda.recruiters.intro') }),
-    h('div', { class: 'callout', id: 'ayuda-duelo' }, icon('swords'), h('p', null, h('b', { text: t('ayuda.arena.titulo') + '. ' }), t('ayuda.arena.reglas', { ini: DUELO.conviccionInicial, max: DUELO.maxDelta, derrota: DUELO.derrotaInmediata, meta: DUELO.victoria, pen: DUELO.penalizacionTiempo }))),
+    h('div', { class: 'callout', id: 'ayuda-duelo' }, icon('swords'), h('p', null, h('b', { text: t('ayuda.arena.titulo') + '. ' }), t('ayuda.arena.reglas', { ini: DUELO.conviccionInicial, max: DUELO.maxDelta, derrota: DUELO.derrotaInmediata, vacio: DUELO.penalizacionVacio, meta: DUELO.victoria, pen: DUELO.penalizacionTiempo }))),
     ...RECRUITERS.map(r => h('div', { class: 'card stack' }, h('div', { class: 'row' }, icon(r.icono), h('h3', { text: L(r.nombre) }), h('span', { class: 'chip' + (r.jefe ? ' gold' : ''), text: t('dificultad.' + r.dificultad) })), h('p', { class: 'muted', text: L(r.estilo) }))),
   ],
   atajos: () => {
-    const rows = [['Ctrl K / ⌘K', 'atajo.buscar'], ['?', 'atajo.ayuda'], ['N', 'atajo.nueva'], ['1 – 6', 'atajo.secciones'], ['Esc', 'atajo.cerrar'], ...(typeof ARENA_SHORTCUTS !== 'undefined' ? ARENA_SHORTCUTS : []), ...(typeof DIRECTO_SHORTCUTS !== 'undefined' ? DIRECTO_SHORTCUTS : [])];
+    const rows = [['Ctrl K / ⌘K', 'atajo.buscar'], ['?', 'atajo.ayuda'], ['N', 'atajo.nueva'], ['1 – 6', 'atajo.secciones'], ['Esc', 'atajo.cerrar'], ['tecla.espacio', 'atajo.repaso.ver'], ['1 – 3', 'atajo.repaso.nota'], ...(typeof ARENA_SHORTCUTS !== 'undefined' ? ARENA_SHORTCUTS : []), ...(typeof DIRECTO_SHORTCUTS !== 'undefined' ? DIRECTO_SHORTCUTS : [])];
     return [h('table', null, h('thead', null, h('tr', null, h('th', { scope: 'col', text: t('ayuda.atajos.tecla') }), h('th', { scope: 'col', text: t('ayuda.atajos.accion') }))),
       h('tbody', null, rows.map(([k, key]) => h('tr', null, h('td', null, h('kbd', { text: k.startsWith('tecla.') ? t(k) : k })), h('td', { text: t(key) })))))];
   },

@@ -2,6 +2,7 @@
 
 function searchIndex() {
   const items = [];
+  for (const r of ROUTES) items.push({ kind: 'seccion', ic: r.ic, label: t('nav.' + r.id), text: t('nav.' + r.id), href: '#' + r.id });
   for (const s of UI.state.historias) items.push({ kind: 'historia', ic: 'star', label: s.titulo || t('forja.sinTitulo'), text: [s.titulo, s.s, s.t, s.a, s.r, s.l].join(' '), href: '#forja/' + s.id });
   for (const c of COMPETENCIAS) items.push({ kind: 'competencia', ic: c.icono, label: L({ es: c.es, en: c.en }), text: c.es + ' ' + c.en + ' ' + L(c.des), href: '#constelacion' });
   const qs = [...COMUNES];

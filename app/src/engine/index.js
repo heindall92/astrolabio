@@ -14,3 +14,6 @@ export * from './salario.js';
 export * from './guion.js';
 export * from './candidaturas.js';
 export * from './marca.js';
+export * from './audio.js';
+export * from './plan.js';
+export * from './repaso.js';

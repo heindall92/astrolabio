@@ -6,7 +6,7 @@ const ARENA_SHORTCUTS = [
   ['Alt N', 'atajo.arena.otro'],
 ];
 const MODO_IC = { escrito: 'pen-line', voz: 'mic', contrarreloj: 'timer', sorpresa: 'shuffle' };
-const ARENA = { ingles: false, recruiter: 'rita', modo: 'escrito', pregunta: null, historia: '', duel: null, story: null, score: null, timer: null, marcas: {} };
+const ARENA = { ingles: false, recruiter: 'rita', modo: 'escrito', pregunta: null, historia: '', duel: null, story: null, score: null, timer: null, marcas: {}, extra: '', restante: null };
 
 function arenaQuestions() {
   const rol = UI.state.perfil.rol;
@@ -20,6 +20,8 @@ function tD(key, params) {
   try { return t(key, params); } finally { UI.lang = prev; }
 }
 const LANG_D = () => (ARENA.ingles && UI.lang !== 'en' ? 'en' : null);
+/** Repregunta con la voz del recruiter; si no tiene una propia para ese criterio, la general. */
+function repregunta(rec, criterio) { return rec.rep && rec.rep[criterio] ? LD(rec.rep[criterio]) : tD('arena.rep.' + criterio); }
 function arenaRecruiter(id) { return RECRUITERS.find(r => r.id === id) || RECRUITERS[0]; }
 function arenaQuestion(id) { return arenaQuestions().find(q => q.id === id) || allQuestions().find(q => q.id === id) || COMUNES.find(q => q.id === id && !q.guia) || null; }
 function stopTimer() { if (ARENA.timer) { clearInterval(ARENA.timer.id); ARENA.timer = null; } }
@@ -126,6 +128,8 @@ function startDuel() {
   ARENA.marcas = {};
   ARENA.score = null;
   ARENA.ultima = null;
+  ARENA.extra = '';
+  ARENA.restante = null;
   playSound('tick');
   render();
 }
@@ -155,7 +159,7 @@ function renderDuel(view) {
       h('p', { text: LD(said) }),
       ronda ? h('p', { class: 'small mono ' + (ARENA.ultima >= 0 ? 'up' : 'down'), id: 'arena-delta', text: t('arena.delta', { n: (ARENA.ultima >= 0 ? '+' : '') + ARENA.ultima }) }) : null));
   const ask = h('div', { class: 'callout', id: 'arena-pregunta' }, icon('message-square-quote'),
-    h('p', null, h('b', { text: (ronda ? t('arena.repregunta') : t('arena.pregunta')) + ' ' }), h('span', { lang: LANG_D(), text: ronda ? tD('arena.rep.' + criterio) : LD(q) })));
+    h('p', null, h('b', { text: (ronda ? t('arena.repregunta') : t('arena.pregunta')) + ' ' }), h('span', { lang: LANG_D(), text: ronda ? repregunta(rec, criterio) : LD(q) })));
   view.append(h('div', { class: 'duel-top' }, bubble, h('div', { class: 'card' }, meter(d.conviccion))), ask);
   const live = h('p', { class: 'sr-only', 'aria-live': 'polite', id: 'arena-live', text: ronda ? LD(said) + ' ' + t('arena.conviccionN', { n: d.conviccion }) : '' });
   view.append(live);
@@ -168,6 +172,8 @@ function renderDuel(view) {
         h('div', { class: 'stack small' }, [...BLOQUES, 'l'].filter(b => ARENA.story[b]).map(b => h('p', null, h('b', { text: t('bloque.' + b) + ': ' }), ARENA.story[b])))));
     }
     form.append(h('p', { text: t('arena.voz.instr') }),
+      // En las repreguntas no hay texto delante con el que estimar el ritmo.
+      grabadora({ clave: `duelo-${d.recruiter}-${d.pregunta}-${ronda}`, palabras: ronda ? null : () => [...BLOQUES, 'l'].reduce((n, b) => n + wordCount(ARENA.story[b]), 0) }),
       h('fieldset', null, h('legend', { text: t('arena.voz.check') }),
         h('div', { class: 'stack tight' }, Object.keys(PESOS).map(id => h('label', { class: 'check' },
           h('input', { type: 'checkbox', name: 'marca', value: id, checked: !!ARENA.marcas[id], onchange: e => { ARENA.marcas[id] = e.target.checked; } }),
@@ -181,13 +187,14 @@ function renderDuel(view) {
   } else {
     form.append(h('div', { class: 'field' }, h('label', { for: 'arena-follow', text: t('arena.tuRespuesta') }),
       h('p', { class: 'hint', id: 'arena-follow-hint', text: t('arena.seAnade', { bloque: t('bloque.' + REPREGUNTA_BLOQUE[criterio]) }) }),
-      h('textarea', { id: 'arena-follow', rows: 4, maxlength: LIMITES.bloque, 'aria-describedby': 'arena-follow-hint' })));
+      h('textarea', { id: 'arena-follow', rows: 4, maxlength: LIMITES.bloque, value: ARENA.extra, 'aria-describedby': 'arena-follow-hint', oninput: e => { ARENA.extra = e.target.value; } }),
+      h('p', { class: 'hint', text: t('arena.callar', { n: DUELO.penalizacionVacio }) })));
   }
 
   let timerBox = null;
   if (d.modo === 'contrarreloj') {
     timerBox = h('div', { class: 'row timer', id: 'arena-timer' },
-      icon('timer'), h('span', { class: 'mono', id: 'arena-secs', text: fmtDuration(DUELO.contrarreloj) }),
+      icon('timer'), h('span', { class: 'mono', id: 'arena-secs', text: fmtDuration(ARENA.restante === null ? DUELO.contrarreloj : ARENA.restante) }),
       h('span', { class: 'spacer' }),
       h('button', { class: 'btn sm', type: 'button', id: 'arena-stop-timer', onclick: () => { stopTimer(); ARENA.duel = { ...ARENA.duel, modo: 'escrito' }; toast(t('arena.relojParado'), { ic: 'timer' }); render(); } }, t('arena.pararReloj')));
     form.prepend(timerBox);
@@ -202,13 +209,16 @@ function renderDuel(view) {
 
   function submit(tiempoAgotado) {
     stopTimer();
+    const vacia = !voz && ronda > 0 && !$('#arena-follow').value.trim();
     if (!voz && ronda) {
       const extra = $('#arena-follow').value;
       ARENA.story = applyFollowUp(ARENA.story, criterio, extra);
     }
     const sc = voz ? selfScore(ARENA.marcas) : scoreOf(ARENA.story);
     const before = ARENA.duel.conviccion;
-    ARENA.duel = playRound(ARENA.duel, rec, sc, { criterio, tiempoAgotado });
+    ARENA.duel = playRound(ARENA.duel, rec, sc, { criterio, tiempoAgotado, vacia });
+    ARENA.extra = '';
+    ARENA.restante = null;
     ARENA.score = sc;
     ARENA.ultima = ARENA.duel.conviccion - before;
     playSound(ARENA.ultima >= 0 ? 'ok' : 'fail');
@@ -220,9 +230,11 @@ function renderDuel(view) {
   renderDuel.submit = () => submit(false);
 
   if (d.modo === 'contrarreloj') {
-    let left = DUELO.contrarreloj;
+    // Cambiar de idioma o de sección no regala tiempo: el reloj sigue donde estaba.
+    let left = ARENA.restante === null ? DUELO.contrarreloj : ARENA.restante;
     ARENA.timer = { id: setInterval(() => {
       left -= 1;
+      ARENA.restante = left;
       const s = $('#arena-secs');
       if (s) s.textContent = fmtDuration(Math.max(0, left));
       if (left === 15) toast(t('arena.quedan', { s: 15 }), { ic: 'timer' });
@@ -236,6 +248,8 @@ function finishDuel(rec) {
   const rec0 = { fecha: today(), recruiter: rec.id, ruta: UI.state.perfil.rol, conviccion: d.conviccion, superado: d.fin === 'ganado', modo: d.modo, ingles: ARENA.ingles };
   UI.state.duelos.push(rec0);
   if (UI.state.duelos.length > LIMITES.duelos) UI.state.duelos = UI.state.duelos.slice(-LIMITES.duelos);
+  avanzarPlan('duelo', rec.id);
+  if (d.modo === 'voz') avanzarPlan('voz');
   if (typeof onDuelEnd === 'function') onDuelEnd(rec0, rec, d, ARENA.score);
   saveState();
   playSound(d.fin === 'ganado' ? 'star' : 'fail');
@@ -256,13 +270,13 @@ function renderReport(view, rec, q) {
           h('td', { text: String(i + 1) }),
           h('td', { text: r.criterio ? t('crit.' + r.criterio) : t('arena.inicial') }),
           h('td', { class: 'mono', text: String(r.total) }),
-          h('td', { class: 'mono', text: (r.delta >= 0 ? '+' : '') + r.delta + (r.tiempoAgotado ? ' ⏱' : '') }))))))));
+          h('td', { class: 'mono' }, (r.delta >= 0 ? '+' : '') + r.delta, r.tiempoAgotado ? [' ', icon('timer', 'ic sm'), h('span', { class: 'sr-only', text: t('arena.tiempo') })] : null, r.vacia ? h('span', { class: 'tiny muted', text: ' · ' + t('arena.sinResponder') }) : null))))))));
   const sc = ARENA.score;
   const tips = sc && sc.consejos ? sc.consejos.slice(0, 3) : [];
   const flojos = sc ? gaps(rec, sc).slice(0, 3) : [];
   view.append(h('div', { class: 'card stack' }, h('h2', { text: t('arena.mejorar') }),
     tips.length ? h('ul', { class: 'tips' }, tips.map(c => h('li', null, icon('lightbulb'), h('span', { text: tipText(c) }))))
-      : flojos.length ? h('ul', { class: 'tips' }, flojos.map(id => h('li', null, icon('lightbulb'), h('span', { text: t('arena.rep.' + id) }))))
+      : flojos.length ? h('ul', { class: 'tips' }, flojos.map(id => h('li', null, icon('lightbulb'), h('span', { text: rec.rep && rec.rep[id] ? L(rec.rep[id]) : t('arena.rep.' + id) }))))
         : h('p', { class: 'small muted', text: t('arena.nadaQueMejorar') })));
   // Al convencer al recruiter llega la pregunta de condiciones: la ronda salarial en dos tiempos.
   if (won) view.append(rondaSalarial({ id: 'ronda-arena', voz: t('ronda.vozArena', { rec: L(rec.nombre) }), minimo: () => (UI.state.entrevista ? UI.state.entrevista.resp.salarioMin : 0), idioma: () => (ARENA.ingles ? 'en' : UI.lang) }));

@@ -24,8 +24,8 @@ VIEWS.marca = (view, arg) => {
   const tab = MARCA_TABS.some(x => x.id === arg) ? arg : 'linkedin';
   viewHead(view, { eyebrow: t('nav.marca'), title: t('marca2.titulo'), lede: t('marca2.lede'),
     action: h('a', { class: 'btn', href: '#baul', id: 'marca-editar' }, icon('gem'), t('marca2.editarMarca')) });
-  view.append(h('nav', { class: 'seg wide tabs-marca', 'aria-label': t('marca2.secciones'), id: 'marca-tabs' },
-    MARCA_TABS.map(x => h('a', { href: '#marca/' + x.id, 'aria-current': x.id === tab ? 'page' : null, id: 'mtab-' + x.id }, icon(x.ic, 'ic sm'), t('marca2.tab.' + x.id)))));
+  view.append(pestanaLiquida(h('nav', { class: 'seg wide tabs-marca', 'aria-label': t('marca2.secciones'), id: 'marca-tabs' },
+    MARCA_TABS.map(x => h('a', { href: '#marca/' + x.id, 'aria-current': x.id === tab ? 'page' : null, id: 'mtab-' + x.id }, icon(x.ic, 'ic sm'), t('marca2.tab.' + x.id)))), 'marca'));
   ({ linkedin: tabLinkedIn, cv: tabCv, boveda: tabBoveda, contenido: tabContenido })[tab](view);
 };
 

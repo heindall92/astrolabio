@@ -24,7 +24,7 @@ export const INSIGNIAS = [
   B('primer-duelo', 'swords', 'Primer duelo', 'First duel', 'Termina tu primer duelo en la Arena.', 'Finish your first duel in the Arena.', c => c.state.duelos.length >= 1),
   B('primera-victoria', 'trophy', 'Primera victoria', 'First win', 'Supera tu primer duelo.', 'Pass your first duel.', c => ganados(c).length >= 1),
   B('diez-duelos', 'shield', 'Curtido', 'Seasoned', 'Diez duelos terminados.', 'Ten duels finished.', c => c.state.duelos.length >= 10),
-  B('todos-convencidos', 'users', 'Todos convencidos', 'Everyone convinced', 'Supera a los cuatro recruiters antes del jefe.', 'Pass all four recruiters before the boss.', c => ['rita', 'manager', 'banca', 'startup'].every(r => ganados(c).some(d => d.recruiter === r))),
+  B('todos-convencidos', 'users', 'Todos convencidos', 'Everyone convinced', 'Supera a los seis recruiters antes del jefe.', 'Pass all six recruiters before the boss.', c => ['rita', 'manager', 'banca', 'startup', 'publica', 'industria'].every(r => ganados(c).some(d => d.recruiter === r))),
   B('panel-banca', 'landmark', 'Unanimidad', 'Unanimous', 'Convence al Panel de Banca.', 'Convince the Banking Panel.', c => ganados(c).some(d => d.recruiter === 'banca')),
   B('subeliston', 'crown', 'Sobreviviste al Subelistón', 'You survived the Bar-Raiser Boss', 'Vence al jefe final en una ruta.', 'Beat the final boss on one path.', c => ganados(c).some(d => d.recruiter === 'subeliston')),
   B('subeliston-todas', 'gem', 'Leyenda de las cuatro rutas', 'Legend of the four paths', 'Vence al jefe final en cuatro rutas distintas.', 'Beat the final boss on four different paths.', c => new Set(ganados(c).filter(d => d.recruiter === 'subeliston').map(d => d.ruta)).size >= 4),

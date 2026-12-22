@@ -33,6 +33,22 @@
 
 > **Estado:** versión {{VERSION}} publicada: **[abrir Astrolabio](https://heindall92.github.io/astrolabio/)**. Funciona en el navegador y tus historias no salen de él.
 
+## Novedades de la 0.11 · Ensayar como en la entrevista real
+
+La 0.11 convierte lo que ya has escrito en ensayo: te dice qué hacer cada día hasta la entrevista, te deja oírte y te repasa las cifras que se olvidan con los nervios.
+
+- **Plan con fecha.** Pones el día de la entrevista y recibes de 3 a 7 días de sesiones cortas, una hora al día como mucho: las competencias que te faltan, el duelo con el recruiter de ese tipo de empresa, el guion y el repaso. La víspera no trae nada nuevo. Se marca con casillas, se mueve lo atrasado a hoy y se descarga en `.ics` para tu calendario.
+- **Grabadora que no sale de la pestaña.** En la Arena en voz alta y en «Háblame de ti» te grabas y te escuchas. Mide la duración, las pausas largas y lo que tardas en empezar, y estima el ritmo. El audio vive en memoria: ni se guarda, ni se envía, ni se transcribe.
+- **Repaso espaciado.** Tarjetas sacadas de tus historias reales con la cifra tapada. Lo que fallas vuelve pronto; lo que sabes, cada vez más tarde, y todo vuelve a salir como tarde la víspera.
+- **Dos recruiters nuevos.** El Tribunal (sector público) y la Jefa de Planta (industria), con sus pesos y sus propias repreguntas.
+- **Suelta tu CV.** Una zona para arrastrarlo en «Preparar entrevista», y otras iguales para importar tus copias.
+- **Lo que escribes no se pierde.** Los editores recuperan lo que dejaste a medias, y dos pestañas abiertas ya no se pisan.
+- **Un analizador más justo.** «Cumplimos la ISO 27001» ya no cuenta como resultado medible y «en tres horas» sí. En la Arena, callarse ante una repregunta resta.
+
+<p align="center">
+  <img src="docs/img/plan-light.png" alt="Plan para la entrevista: sesiones por día con casillas, minutos y calendario del mes" width="880"/>
+</p>
+
 ## Novedades de la 0.10 · Tu marca fuera de la entrevista
 
 La 0.10 lleva el mismo mensaje de la entrevista a LinkedIn, al CV y a lo que publicas, y ordena tus candidaturas. Junta en Astrolabio lo mejor de `ai-job-search-es`, del mismo autor.
@@ -98,6 +114,7 @@ La 0.8 cubre el tramo anterior a la entrevista: leer la oferta, ajustar el CV y 
 
 ## Índice
 
+- [Novedades de la 0.11](#novedades-de-la-011--ensayar-como-en-la-entrevista-real)
 - [Novedades de la 0.10](#novedades-de-la-010--tu-marca-fuera-de-la-entrevista)
 - [Novedades de la 0.9](#novedades-de-la-09--de-tu-cv-al-guion-en-directo)
 - [Novedades de la 0.8](#novedades-de-la-08--del-filtro-a-la-entrevista)
@@ -125,6 +142,8 @@ La 0.8 cubre el tramo anterior a la entrevista: leer la oferta, ajustar el CV y 
 Y para una oferta concreta:
 
 - **Preparar entrevista.** Sube tu CV, pega la oferta, marca quién te entrevista y contesta las preguntas de apoyo. **Tu guion** te da lo que vas a decir por tipo de pregunta y las posibles preguntas; **Guion en directo** lo enseña como un teleprompter durante la videollamada.
+- **Plan.** La fecha de la entrevista convertida en sesiones cortas, con calendario para llevarte.
+- **Repaso.** Tus cifras y tus frases clave en tarjetas que vuelven cuando toca.
 - **Tu marca.** LinkedIn, CV de resultados, bóveda de historias y plan Field Notes, todo a partir de tu CV, tu marca y tu Baúl.
 - **Candidaturas.** Cada oferta con su estado y su seguimiento; se importan de `ai-job-search-es`.
 - **Baúl.** Tu marca personal y tus notas de herramientas, conceptos, proyectos, certificaciones y empresas. El guion las usa para responder con tus datos.
@@ -258,12 +277,13 @@ flowchart LR
 - El JSON importado pasa por `safeParse` y se reconstruye campo a campo con límites.
 - Las historias de otra herramienta del ecosistema (sobre `yrd-ecosistema`, tipo `historias`, con otro `app`) se suman con `mergeStories`: nunca sustituyen tus datos ni pisan una historia que ya tengas.
 - El CV se lee en el navegador con un lector propio (sin librerías ni red), con límite de 10 MB, de 40 MB descomprimidos y de objetos por PDF: un archivo malicioso no puede bloquear la página. Se guarda su texto, nunca el archivo, y «Borrar esta entrevista» lo quita.
+- La grabadora solo abre el micrófono cuando pulsas el botón y lo suelta al terminar o al cambiar de sección. El audio queda en memoria (`media-src blob:`) y nunca se guarda ni se envía.
+- «Borrar todo» quita también los borradores y la copia de datos dañados, si la había.
 - El texto de una oferta y tu CV del lector de ofertas se quedan en memoria y se borran al cerrar la pestaña, salvo que marques «Recordar esta oferta».
 - Detalle en [SECURITY.md](SECURITY.md).
 
 ## Lo siguiente
 
-- **0.11 · Ensayar como en la entrevista real:** grabadora que no sale del navegador, plan para una entrevista con fecha, repaso de las cifras clave y recruiters de sector público e industria.
 - **1.0 · Lanzamiento con personas reales**, instalable y sin conexión. Después, modo orientador, variantes para Latinoamérica e IA opcional con tu propia clave.
 
 ## Historial de versiones

@@ -1,4 +1,5 @@
 // Recruiters de Astrolabio: personajes de creación propia.
+// rep (opcional): su manera de repreguntar por un criterio; si no la tiene, se usa la general (arena.rep.*).
 // pesos: cuánto valora cada criterio del analizador (1 = normal). exige: mínimos para subir la convicción.
 
 export const RECRUITERS = [
@@ -45,6 +46,38 @@ export const RECRUITERS = [
       mal: { es: 'Demasiado lento. ¿Y el impacto?', en: 'Too slow. Where is the impact?' },
       gana: { es: '¿Empiezas el lunes?', en: 'Can you start on Monday?' },
       pierde: { es: 'Necesitamos a alguien que vaya más rápido.', en: 'We need someone who moves faster.' },
+    } },
+  { id: 'publica', icono: 'landmark', dificultad: 'dificil', ganancia: 0.85, umbral: 62, repreguntas: 2, empresa: 'publica',
+    pesos: { reparto: 1.4, duracion: 1.2, yo: 1.1, cifra: 0.8, verbos: 0.8, muletillas: 1.3, aprendizaje: 0.9 },
+    nombre: { es: 'El Tribunal', en: 'The Selection Board' },
+    estilo: { es: 'Sector público. Puntúa con baremo: quiere orden, procedimiento y que justifiques cada decisión.', en: 'Public sector. Scores against a marking scheme: wants order, procedure and a reason for every decision.' },
+    frases: {
+      inicio: { es: 'Buenos días. Dispone de unos minutos. El tribunal puntuará su exposición según el baremo.', en: 'Good morning. You have a few minutes. The board will score your answer against the marking scheme.' },
+      bien: { es: 'Queda recogido en el acta. Prosiga.', en: 'That is noted in the minutes. Please continue.' },
+      mal: { es: 'El tribunal no encuentra ese punto en su exposición.', en: 'The board cannot find that point in your answer.' },
+      gana: { es: 'El tribunal le declara apto. Recibirá la resolución por escrito.', en: 'The board finds you suitable. You will receive the decision in writing.' },
+      pierde: { es: 'No alcanza la puntuación mínima. Puede volver a presentarse.', en: 'You did not reach the minimum score. You may apply again.' },
+    },
+    rep: {
+      reparto: { es: 'Ordene la exposición, por favor: ¿cuál era la situación de partida y cuál su cometido?', en: 'Please order your answer: what was the starting point and what was your duty?' },
+      cifra: { es: '¿Cómo acreditaría ese resultado? Indique un dato que se pueda comprobar.', en: 'How would you evidence that result? Give a figure that can be checked.' },
+      profundiza: { es: '¿Qué norma o procedimiento siguió y por qué era el adecuado?', en: 'Which rule or procedure did you follow, and why was it the right one?' },
+    } },
+  { id: 'industria', icono: 'factory', dificultad: 'media', ganancia: 0.95, umbral: 58, repreguntas: 2, empresa: 'industria',
+    pesos: { reparto: 0.9, duracion: 1.1, yo: 1, cifra: 1.4, verbos: 1.1, muletillas: 0.8, aprendizaje: 1.4 },
+    nombre: { es: 'La Jefa de Planta', en: 'The Plant Manager' },
+    estilo: { es: 'Industria. La seguridad de las personas va primero y una parada cuesta dinero: pide datos y lecciones aprendidas.', en: 'Industry. People’s safety comes first and downtime costs money: asks for data and lessons learned.' },
+    frases: {
+      inicio: { es: 'Pasa, y ponte el casco. Aquí una hora parados se nota. Cuéntame.', en: 'Come in, and put the helmet on. An hour of downtime shows here. Tell me.' },
+      bien: { es: 'Eso lo entiende cualquiera de mi turno. Bien.', en: 'Anyone on my shift would understand that. Good.' },
+      mal: { es: 'Muy bonito, pero ¿la línea arrancó o no arrancó?', en: 'Very nice, but did the line start or not?' },
+      gana: { es: 'Te quiero en planta. Empezamos con la formación de seguridad.', en: 'I want you on the floor. We start with the safety training.' },
+      pierde: { es: 'No me arriesgo a tenerte en planta todavía.', en: 'I will not risk having you on the floor yet.' },
+    },
+    rep: {
+      cifra: { es: '¿Cuánto tiempo estuvo parado? ¿Y cuánto te costó arreglarlo?', en: 'How long was it down? And how long did the fix take?' },
+      aprendizaje: { es: '¿Qué cambiaste para que no volviera a pasar?', en: 'What did you change so it would not happen again?' },
+      profundiza: { es: '¿Qué riesgo había para las personas y cómo lo controlaste?', en: 'What was the risk to people and how did you control it?' },
     } },
   { id: 'subeliston', icono: 'crown', dificultad: 'insane', ganancia: 0.7, umbral: 72, repreguntas: 3, jefe: true,
     pesos: { reparto: 1.1, duracion: 1, yo: 1.4, cifra: 1.5, verbos: 1.1, muletillas: 1.3, aprendizaje: 1 },

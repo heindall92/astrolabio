@@ -502,14 +502,14 @@ Junta en Astrolabio lo mejor de `ai-job-search-es` (del mismo autor) para que se
   - axe da 0 infracciones. *Hecho: `tests/marca.test.js`, `tests/e2e_marca.py` y el barrido de axe.*
 
 ### v0.11.0 · Ensayar como en la entrevista real
-- [ ] **Grabadora local** en el modo en voz alta: el audio se graba con el micrófono, se queda en memoria y se puede escuchar y borrar; nunca se sube ni se guarda sin pedirlo. Cronómetro, ritmo estimado y la autoevaluación actual sobre la grabación.
-- [ ] **Plan para una entrevista concreta:** fecha, empresa, tipo y ruta generan un plan de 3, 5 o 7 días con sesiones cortas (historias que faltan, duelos con el recruiter adecuado y repaso), y un recordatorio `.ics` que se descarga.
-- [ ] **Repaso espaciado** de las cifras y frases clave de cada historia, para llegar a la entrevista sin leer.
-- [ ] Dos recruiters nuevos para los tipos de empresa que aún no tienen personaje: **sector público** (tribunal y procedimiento) e **industria** (seguridad y procesos). Cada uno con su carácter, pesos y repreguntas.
+- [x] **Grabadora local** en el modo en voz alta: el audio se graba con el micrófono, se queda en memoria y se puede escuchar y borrar; nunca se sube ni se guarda sin pedirlo. Cronómetro, ritmo estimado y la autoevaluación actual sobre la grabación.
+- [x] **Plan para una entrevista concreta:** fecha, empresa, tipo y ruta generan un plan de 3, 5 o 7 días con sesiones cortas (historias que faltan, duelos con el recruiter adecuado y repaso), y un recordatorio `.ics` que se descarga.
+- [x] **Repaso espaciado** de las cifras y frases clave de cada historia, para llegar a la entrevista sin leer.
+- [x] Dos recruiters nuevos para los tipos de empresa que aún no tienen personaje: **sector público** (tribunal y procedimiento) e **industria** (seguridad y procesos). Cada uno con su carácter, pesos y repreguntas.
 - **Hecho cuando:**
   - e2e de grabar, escuchar y borrar sin ninguna petición de red;
   - prueba de que la CSP solo admite `blob:` para el audio;
-  - reglas del plan probadas en el motor;
+  - reglas del plan probadas en el motor. *Hecho: `tests/ensayo.test.js`, `tests/e2e_ensayo.py`, la comprobación de `media-src blob:` y el barrido de axe.*
 
 ### v1.0.0 · Lanzamiento con personas reales
 - [ ] **Revisión con usuarios reales:** 3 juniors de rutas distintas, 1 persona mayor de 50 en búsqueda, 1 persona que cambia de sector, 1 recruiter y 1 orientador de carrera. Lo que salga se corrige antes de etiquetar la 1.0.

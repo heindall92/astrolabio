@@ -123,7 +123,7 @@ test('constelación completa con historias listas', () => {
 test('insignias de duelos, rachas y secretas', () => {
   const d = (recruiter, superado, modo = 'escrito', ruta = 'blue', conviccion = 80) => ({ recruiter, superado, modo, ruta, conviccion, fecha: '2026-10-20' });
   const s = { ...base(), racha: 7, historialXp: { '2026-10-20': E.META_DIARIA },
-    duelos: [d('rita', true, 'contrarreloj'), d('manager', true, 'sorpresa'), d('banca', true), d('startup', true), d('subeliston', true), d('rita', false, 'voz')] };
+    duelos: [d('rita', true, 'contrarreloj'), d('manager', true, 'sorpresa'), d('banca', true), d('startup', true), d('publica', true), d('industria', true), d('subeliston', true), d('rita', false, 'voz')] };
   const got = E.newBadges(INSIGNIAS, ctx(s));
   for (const id of ['primer-duelo', 'primera-victoria', 'todos-convencidos', 'panel-banca', 'subeliston', 'contrarreloj', 'voz-alta', 'sorpresa', 'racha-3', 'racha-7', 'meta-diaria']) assert.ok(got.includes(id), id);
   for (const id of ['racha-30', 'subeliston-todas', 'diez-duelos', 'madrugador', 'remontada', 'bilingue']) assert.ok(!got.includes(id), id);

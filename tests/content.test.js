@@ -64,7 +64,7 @@ test('glosario sin términos duplicados', () => {
 test('los modelos usan competencias válidas', () => {
   for (const r of RUTAS) for (const m of ROLE_CONTENT[r].modelos) for (const c of m.competencias) assert.ok(COMPETENCIA_IDS.includes(c), m.id);
 });
-test('cinco recruiters y un jefe final', () => {
-  assert.equal(RECRUITERS.length, 5);
+test('siete recruiters: seis y un jefe final', () => {
+  assert.equal(RECRUITERS.length, 7);
   assert.equal(RECRUITERS.filter(r => r.jefe).length, 1);
 });

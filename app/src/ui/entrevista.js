@@ -9,10 +9,21 @@ function entrevistaActual() {
   return entBorrador;
 }
 let entTimer = null;
+let entPendiente = null;
 function guardarEntrevista(e, ya = false) {
   clearTimeout(entTimer);
-  const guardar = () => { UI.state.entrevista = sanitizeEntrevista(e); entBorrador = null; saveState(); };
-  if (ya) guardar(); else entTimer = setTimeout(guardar, 400);
+  entPendiente = e;
+  if (ya) guardarEntrevistaPendiente(); else entTimer = setTimeout(guardarEntrevistaPendiente, 400);
+}
+/** Escribe ya lo que esté esperando: al cambiar de vista, cerrar la pestaña o recargar. */
+function guardarEntrevistaPendiente() {
+  clearTimeout(entTimer);
+  if (!entPendiente) return;
+  const e = entPendiente;
+  entPendiente = null;
+  UI.state.entrevista = sanitizeEntrevista(e);
+  entBorrador = null;
+  saveState();
 }
 function mesHoy() { return today().slice(0, 7); }
 function mesTexto(iso) {
@@ -70,11 +81,8 @@ VIEWS.entrevista = view => {
   const cvBox = h('div', { class: 'stack', id: 'cv-resumen', 'aria-live': 'polite' });
   const archivo = h('p', { class: 'tiny muted', id: 'cv-archivo' });
   const cvTa = h('textarea', { id: 'ent-cv', rows: 6, maxlength: LIMITES.cv, value: e.cv, placeholder: t('cv.ph'), oninput: ev => { set('cv', ev.target.value); set('cvArchivo', ''); pintarCv(); } });
-  const file = h('input', { type: 'file', id: 'cv-file', accept: '.pdf,.docx,.odt,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain', class: 'sr-only',
-    onchange: async ev => {
-      const f = ev.target.files[0];
-      ev.target.value = '';
-      if (!f) return;
+  const zona = zonaSoltar({ id: 'cv-subir', inputId: 'cv-file', titulo: t('cv.zona'), detalle: t('cv.zona.d'), accept: '.pdf,.docx,.odt,.txt,.md,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document,application/vnd.oasis.opendocument.text,text/plain',
+    alElegir: async f => {
       rellenarNodo(cvBox, h('p', { class: 'small muted', id: 'cv-leyendo' }, icon('loader', 'ic sm spin'), ' ', t('cv.leyendo', { f: f.name })));
       try {
         if (f.size > DOC_LIMITES.archivo) throw Object.assign(new Error('grande'), { codigo: 'grande' });
@@ -112,9 +120,9 @@ VIEWS.entrevista = view => {
   view.append(h('section', { class: 'card stack', 'aria-labelledby': 'ent-2-h', id: 'ent-cv-sec' },
     h('div', { class: 'row spread' }, h('h2', { id: 'ent-2-h' }, h('span', { class: 'paso', text: '2' }), t('ent.paso2')),
       h('div', { class: 'row' },
-        h('label', { class: 'btn primary', for: 'cv-file', id: 'cv-subir' }, icon('file-up'), t('cv.subir')), file,
         e.cv ? h('button', { class: 'btn ghost', type: 'button', id: 'cv-quitar', onclick: () => { cvTa.value = ''; set('cv', ''); set('cvArchivo', ''); pintarCv(); toast(t('cv.quitado'), { ic: 'trash-2' }); } }, icon('trash-2'), t('cv.quitar')) : null)),
     h('p', { class: 'small muted', text: t('cv.lede') }),
+    zona,
     archivo,
     cvBox,
     h('details', { id: 'cv-texto' }, h('summary', { text: t('cv.verTexto') }), field('ent-cv', t('cv.texto'), cvTa, t('cv.textoHint')))));
@@ -178,11 +186,12 @@ VIEWS.entrevista = view => {
 
   view.append(h('div', { class: 'row', id: 'ent-acciones' },
     h('a', { class: 'btn primary', href: '#guion' }, icon('scroll-text'), t('ent.generar')),
+    h('a', { class: 'btn', href: '#plan', id: 'ent-plan' }, icon('calendar-days'), t('ent.irPlan')),
     h('a', { class: 'btn', href: '#baul' }, icon('archive'), t('ent.irBaul')),
     h('span', { class: 'spacer' }),
     h('button', { class: 'btn danger', type: 'button', id: 'ent-borrar', onclick: async () => {
       if (!await confirmDialog({ title: t('ent.borrarTitulo'), body: t('ent.borrarCuerpo'), ok: t('ui.borrar'), danger: true })) return;
-      clearTimeout(entTimer); UI.state.entrevista = null; entBorrador = null; saveState(); toast(t('ent.borrada'), { ic: 'trash-2' }); render();
+      clearTimeout(entTimer); entPendiente = null; UI.state.entrevista = null; entBorrador = null; saveState(); toast(t('ent.borrada'), { ic: 'trash-2' }); render();
     } }, icon('trash-2'), t('ent.borrar'))));
 };
 /**

@@ -103,13 +103,20 @@ def story(id_, titulo, s, t, a, r, l='', comps=None, tipo='real'):
 
 
 def run(tests):
-    """Ejecuta una lista de (nombre, función) y sale con código 1 si algo falla."""
+    """Ejecuta una lista de (nombre, función) y sale con código 1 si algo falla.
+    SOLO='texto' en el entorno repite solo las pruebas cuyo nombre lo contiene."""
+    import os
     import sys
     import traceback
     from playwright.sync_api import sync_playwright
     ok = fail = 0
+    solo = os.environ.get('SOLO', '')
+    tests = [x for x in tests if solo in x[0]]
+    if not tests:
+        sys.exit(f'Ninguna prueba contiene «{solo}»')
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        # Micrófono de mentira (pitidos) para probar la grabadora sin hardware ni preguntas.
+        browser = p.chromium.launch(args=['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'])
         for name, fn in tests:
             try:
                 fn(browser)

@@ -49,10 +49,7 @@ async function prepararDesde(c) {
 VIEWS.candidaturas = (view, arg) => {
   if (arg) return candEditor(view, arg);
   const xs = UI.state.candidaturas;
-  const fileIn = h('input', { type: 'file', id: 'cand-file', accept: 'application/json,.json', class: 'sr-only', onchange: async ev => {
-    const f = ev.target.files[0];
-    ev.target.value = '';
-    if (!f) return;
+  const zona = zonaSoltar({ id: 'cand-importar', inputId: 'cand-file', accept: 'application/json,.json', titulo: t('cand.importar'), detalle: t('cand.zona.d'), alElegir: async f => {
     if (f.size > 2_000_000) { toast(t('toast.importGrande'), { ic: 'triangle-alert' }); return; }
     const raw = safeParse(await f.text());
     if (!raw) { toast(t('toast.importError'), { ic: 'triangle-alert' }); return; }
@@ -60,7 +57,6 @@ VIEWS.candidaturas = (view, arg) => {
   } });
   viewHead(view, { eyebrow: t('nav.candidaturas'), title: t('cand.titulo'), lede: t('cand.lede'),
     action: h('div', { class: 'row wrap' },
-      h('label', { class: 'btn', for: 'cand-file', id: 'cand-importar' }, icon('file-up'), t('cand.importar')), fileIn,
       xs.length ? h('button', { class: 'btn', type: 'button', id: 'cand-exportar', onclick: () => {
         download(`candidaturas-${today()}.json`, JSON.stringify(exportarCandidaturas(xs, today()), null, 2));
         toast(t('cand.exportadas'), { ic: 'download' });
@@ -73,7 +69,7 @@ VIEWS.candidaturas = (view, arg) => {
       t('cand.motivo.' + p.motivo, { n: p.dias }), p.c.proximaAccion ? ' · ' + p.c.proximaAccion : '')))));
   if (!xs.length) {
     view.append(h('div', { class: 'empty', id: 'cand-vacio' }, icon('list-todo', 'ic lg'), h('h2', { text: t('cand.vacioTitulo') }), h('p', { class: 'muted', text: t('cand.vacio') }),
-      h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#candidaturas/nueva' }, icon('plus'), t('cand.nueva')), h('label', { class: 'btn', for: 'cand-file' }, icon('file-up'), t('cand.importar')))));
+      h('div', { class: 'row' }, h('a', { class: 'btn primary', href: '#candidaturas/nueva' }, icon('plus'), t('cand.nueva')))), zona);
     return;
   }
   const rec = recuentoEstados(xs);
@@ -85,7 +81,7 @@ VIEWS.candidaturas = (view, arg) => {
     rellenarNodo(lista, ...(ys.length ? ys.map(candCard) : [h('p', { class: 'small muted', text: t('cand.nada') })]));
   };
   view.append(h('div', { class: 'seg wide', role: 'group', 'aria-label': t('cand.filtrar'), id: 'cand-filtro' },
-    ['abiertas', 'cerradas', 'todas'].map(f => h('button', { type: 'button', 'aria-pressed': String(candFiltro === f), onclick: ev => { candFiltro = f; $$('#cand-filtro button').forEach(b => b.setAttribute('aria-pressed', String(b === ev.currentTarget))); pintar(); } }, t('cand.filtro.' + f)))), lista);
+    ['abiertas', 'cerradas', 'todas'].map(f => h('button', { type: 'button', 'aria-pressed': String(candFiltro === f), onclick: ev => { candFiltro = f; $$('#cand-filtro button').forEach(b => b.setAttribute('aria-pressed', String(b === ev.currentTarget))); pintar(); } }, t('cand.filtro.' + f)))), lista, zona);
   pintar();
 };
 
@@ -110,7 +106,10 @@ function candEditor(view, arg) {
     return;
   }
   const d = existente ? { ...existente } : { id: uid().replace('h_', 'c_'), empresa: '', puesto: '', enlace: '', ubicacion: '', modalidad: 'sin', salario: '', fechaPublicacion: '', estado: 'guardada', prioridad: 'media', fechaSolicitud: '', via: 'sin', proximaAccion: '', fechaSeguimiento: '', notas: '', ofertaId: '', creada: marcaAhora(), actualizada: marcaAhora() };
+  const clave = 'candidaturas/' + arg;
+  const recuperado = aplicarBorrador(clave, d, ['empresa', 'puesto', 'enlace', 'ubicacion', 'modalidad', 'salario', 'estado', 'prioridad', 'fechaSolicitud', 'via', 'proximaAccion', 'fechaSeguimiento', 'notas']);
   viewHead(view, { eyebrow: t('nav.candidaturas'), title: existente ? (existente.puesto || existente.empresa) : t('cand.nueva') });
+  if (recuperado) view.append(avisoBorrador(clave));
   const inp = (k, tipo = 'text', extra = {}) => h('div', { class: 'field' }, h('label', { for: 'cand-' + k, text: t('cand.campo.' + k) }),
     h('input', { type: tipo, id: 'cand-' + k, value: d[k], maxlength: k === 'enlace' ? CAND.enlace : CAND.texto, oninput: ev => { d[k] = ev.target.value; }, ...extra }));
   const sel = (k, lista, pref) => h('div', { class: 'field' }, h('label', { for: 'cand-' + k, text: t('cand.campo.' + k) }),
@@ -125,11 +124,12 @@ function candEditor(view, arg) {
     h('div', { class: 'field' }, h('label', { for: 'cand-notas', text: t('cand.campo.notas') }), h('textarea', { id: 'cand-notas', rows: 4, maxlength: CAND.notas, value: d.notas, oninput: ev => { d.notas = ev.target.value; } })),
     h('div', { class: 'row' },
       h('button', { class: 'btn primary', type: 'submit', id: 'cand-guardar' }, icon('check'), t('ui.guardar')),
-      h('a', { class: 'btn ghost', href: '#candidaturas' }, t('ui.cancelar')),
+      h('a', { class: 'btn ghost', href: '#candidaturas', onclick: () => quitarBorrador(clave) }, t('ui.cancelar')),
       h('span', { class: 'spacer' }),
       existente ? h('button', { class: 'btn danger', type: 'button', id: 'cand-borrar', onclick: async () => {
         if (!await confirmDialog({ title: t('cand.borrarTitulo'), body: t('cand.borrarCuerpo', { c: existente.puesto || existente.empresa }), ok: t('ui.borrar'), danger: true })) return;
         UI.state.candidaturas = UI.state.candidaturas.filter(c => c.id !== existente.id);
+        quitarBorrador(clave);
         saveState(); toast(t('cand.borrada'), { ic: 'trash-2' }); go('candidaturas');
       } }, icon('trash-2'), t('ui.borrar')) : null));
   form.addEventListener('submit', ev => {
@@ -138,9 +138,11 @@ function candEditor(view, arg) {
     if (d.enlace.trim() && normalizarEnlace(d.enlace) === null) { const el = $('#cand-enlace'); el.setAttribute('aria-invalid', 'true'); el.focus(); toast(t('cand.enlaceMal'), { ic: 'triangle-alert' }); return; }
     if (!existente && UI.state.candidaturas.length >= CAND.max) { toast(t('cand.lleno'), { ic: 'triangle-alert' }); return; }
     guardarCandidatura(d);
+    quitarBorrador(clave);
     playSound('ok');
     toast(t('cand.guardada'));
     go('candidaturas');
   });
+  for (const ev of ['input', 'change']) form.addEventListener(ev, () => guardarBorrador(clave, d));
   view.append(form);
 }
